@@ -1,0 +1,3071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Search - Standalone</title>
+    
+    <!-- Fonts and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    
+    <!-- Bootstrap for responsive grid -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        /* Complete embedded CSS */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .container-fluid {
+            padding: 20px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1976d2, #42a5f5);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-radius: 8px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .search-form {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .form-control {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: #1976d2;
+            box-shadow: 0 0 0 0.2rem rgba(25, 118, 210, 0.25);
+        }
+
+        .btn-search {
+            background: linear-gradient(135deg, #1976d2, #42a5f5);
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .btn-search:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(25, 118, 210, 0.3);
+        }
+
+        .form-check {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .form-check-input {
+            width: 18px;
+            height: 18px;
+            margin: 0;
+            cursor: pointer;
+            accent-color: #1976d2;
+        }
+
+        .form-check-label {
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #555;
+            margin: 0;
+            user-select: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #1976d2;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .results-container {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .results-header {
+            background: #f8f9fa;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .results-count {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .flight-card {
+            border-bottom: 1px solid #e0e0e0;
+            padding: 1.5rem;
+            transition: background-color 0.2s ease;
+        }
+
+        .flight-card:hover {
+            background-color: #f8f9fa;
+        }
+
+        .airline-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e0e0e0;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .airline-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .airline-code-fallback {
+            background: linear-gradient(45deg, #2196F3, #1976D2);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .airline-name {
+            font-weight: 500;
+            font-size: 1.2rem;
+            color: #1976d2;
+            flex: 1;
+        }
+
+        .trip-duration {
+            display: flex;
+            align-items: center;
+            background: #E8F5E8;
+            color: #2E7D32;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .flight-direction h6 {
+            color: #1976d2;
+            font-weight: 600;
+            margin: 0 0 0.5rem 0;
+        }
+
+        .detail-item {
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.2rem;
+        }
+
+        .detail-value {
+            font-weight: 500;
+            font-size: 1rem;
+            color: #333;
+        }
+
+        .total-price {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #1b5e20;
+        }
+
+        .book-btn {
+            background: linear-gradient(135deg, #4caf50, #45a049);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+            font-size: 0.9rem;
+            margin-right: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .book-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .book-roundtrip {
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+        }
+
+        .book-single {
+            background: linear-gradient(135deg, #FF9800, #F57C00);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .empty-state .material-icons {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .advanced-search {
+            border-top: 1px solid #dee2e6;
+            padding-top: 1rem;
+            margin-top: 1rem;
+        }
+
+        .destination-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ccc;
+            border-top: none;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .destination-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.2s;
+        }
+
+        .destination-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            .search-form {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <flight-search-app></flight-search-app>
+    </div>
+    
+    <script>
+        // Flight Search Application
+(function() {
+    'use strict';
+
+    // Flight Search Service
+    class FlightSearchService {
+        constructor() {
+            // Configuration for different flight APIs
+            this.apiConfig = {
+                // Free services (no API key required)
+                // freeService: {
+                //     enabled: true, // Enable this for free flight data
+                //     sources: ['opensky'], // Only OpenSky has a public API
+                //     // Note: Kayak and Google Flights don't provide public APIs
+                //     // They require web scraping which has CORS limitations in browsers
+                //     // Available alternatives: opensky (aircraft tracking), enhanced_mock (realistic data)
+                //     webScrapingSources: ['kayak', 'google_flights', 'kiwi'] // For future server-side implementation
+                // },
+                // 🏆 Amadeus API (FREE TIER AVAILABLE - RECOMMENDED)
+                amadeus: {
+                    baseUrl: 'https://test.api.amadeus.com/v2/shopping/flight-offers',
+                    apiKey: 'QwVwbcKTw90FMoBGrOkGFPt9oDjaFPjK', // Replace with your Amadeus Client ID
+                    apiSecret: 'pkWDPcC7X4a4H5b7', // Replace with your Amadeus Client Secret
+                    enabled: true, // ✅ ENABLED - Ready to use with your API key
+                    note: '✅ FREE tier available - Most comprehensive flight search API',
+                    authUrl: 'https://test.api.amadeus.com/v1/security/oauth2/token'
+                },
+                // ✅ AviationStack (FREE TIER: 100 requests/month)
+                // aviationstack: {
+                //     baseUrl: 'http://api.aviationstack.com/v1/flights',
+                //     apiKey: 'YOUR_AVIATIONSTACK_KEY', // Get FREE at aviationstack.com/signup/free
+                //     enabled: false, // Set to true when you have API key
+                //     note: '✅ FREE tier: 100 requests/month for flight tracking'
+                // }
+                // ❌ Kiwi.com API (Partnership required - "picky" token blocked)
+                // kiwi: {
+                //     baseUrl: 'https://api.skypicker.com/flights',
+                //     partnerId: 'picky', // Token blocked - returns forbidden error
+                //     enabled: false, // DISABLED: API access restricted
+                //     note: '❌ Requires partnership agreement - no free public access'
+                // },
+                // // 💰 RapidAPI Skyscanner (NO FREE TIER)
+                // skyscanner: {
+                //     baseUrl: 'https://skyscanner44.p.rapidapi.com/search',
+                //     apiKey: 'YOUR_RAPIDAPI_KEY', // Requires paid RapidAPI subscription
+                //     enabled: false, // Set to true when you have paid subscription
+                //     note: '💰 No free tier - requires paid RapidAPI subscription'
+                // }
+            };
+        }
+
+        filterFlightsByMaxDays(roundTripFlights, maxDays) {
+        return roundTripFlights.filter(roundTrip => {
+            const outboundDate = new Date(roundTrip.outbound.departureDate);
+            const returnDate = new Date(roundTrip.return.departureDate);
+            const tripDuration = Math.ceil((returnDate - outboundDate) / (1000 * 60 * 60 * 24));
+            return tripDuration <= maxDays;
+        });
+    }
+
+    calculateTripDuration(outboundDate, returnDate) {
+        const outbound = new Date(outboundDate);
+        const returnFlight = new Date(returnDate);
+        return Math.ceil((returnFlight - outbound) / (1000 * 60 * 60 * 24));
+    }
+
+    filterDirectFlights(roundTripFlights, directOnly) {
+        if (!directOnly) return roundTripFlights;
+        
+        return roundTripFlights.filter(roundTrip => {
+            // Check if both outbound and return flights are direct
+            const outboundIsDirect = this.isDirectFlight(roundTrip.outbound);
+            const returnIsDirect = this.isDirectFlight(roundTrip.return);
+            return outboundIsDirect && returnIsDirect;
+        });
+    }
+
+    isDirectFlight(flight) {
+        // Consider a flight direct if duration is reasonable for the distance
+        // and doesn't indicate multiple stops
+        const duration = flight.duration;
+        const durationHours = this.parseDurationToHours(duration);
+        
+        // Most direct flights from Tel Aviv to Europe: 2-6 hours
+        // To Middle East: 1-4 hours
+        // To North America: 10-14 hours
+        // Flights longer than these ranges likely have stops
+        const destination = flight.destinationCode || flight.fromCode;
+        
+        if (['LHR', 'CDG', 'FRA', 'FCO', 'AMS', 'ZUR', 'BCN', 'ATH'].includes(destination)) {
+            return durationHours <= 6; // Europe
+        } else if (['IST', 'DXB'].includes(destination)) {
+            return durationHours <= 5; // Middle East
+        } else if (['JFK', 'LAX', 'ORD'].includes(destination)) {
+            return durationHours <= 15; // North America
+        }
+        
+        // Default: consider direct if under 8 hours
+        return durationHours <= 8;
+    }
+
+    parseDurationToHours(duration) {
+        // Parse duration like "3h 45m" to hours
+        const match = duration.match(/(\d+)h\s*(\d+)?m?/);
+        if (match) {
+            const hours = parseInt(match[1]) || 0;
+            const minutes = parseInt(match[2]) || 0;
+            return hours + (minutes / 60);
+        }
+        return 0;
+    }
+
+        async searchRoundTripFlights(fromDate, toDate, destination = '', maxDays = 14, directFlightOnly = false, searchParams = {}) {
+            try {
+                // Use only Amadeus API for flight search
+                console.log('🏆 Using Amadeus API exclusively...');
+                
+                if (!this.apiConfig.amadeus.enabled) {
+                    throw new Error('Amadeus API is not enabled. Please configure your API credentials.');
+                }
+                
+                return await this.searchWithAmadeus(fromDate, toDate, destination, maxDays, directFlightOnly, searchParams);
+                
+            } catch (error) {
+                console.error('❌ Amadeus API search failed:', error);
+                throw new Error(`Flight search failed: ${error.message}`);
+            }
+        }        async searchWithFreeServices(fromDate, toDate, destination, maxDays = 14, directFlightOnly = false) {
+            try {
+                console.log('🆓 Using free flight data services...');
+                
+                // Add timeout for free services
+                const timeoutPromise = new Promise((_, reject) => {
+                    setTimeout(() => reject(new Error('Free services timeout')), 8000);
+                });
+
+                // Available data sources (some require server-side implementation)
+                const sources = [
+                    // 1. OpenSky Network - Real aircraft tracking data
+                    Promise.race([this.searchOpenSkyFlights(fromDate, toDate, destination), timeoutPromise]),
+                    
+                    // 2. Kiwi.com web scraping (simulated - requires partnership)
+                    Promise.race([this.searchKiwiFlights(fromDate, toDate, destination, directFlightOnly), timeoutPromise]),
+                    
+                    // 3. Kayak web scraping (simulated - requires server-side proxy)
+                    Promise.race([this.searchKayakFlights(fromDate, toDate, destination, directFlightOnly), timeoutPromise]),
+                    
+                    // 4. Google Flights web scraping (simulated - requires server-side proxy) 
+                    Promise.race([this.searchGoogleFlights(fromDate, toDate, destination, directFlightOnly), timeoutPromise]),
+                    
+                    // 5. Enhanced realistic mock data
+                    Promise.race([this.searchEnhancedMockData(fromDate, toDate, destination, maxDays, directFlightOnly), timeoutPromise])
+                ];
+
+                const results = await Promise.allSettled(sources);
+                
+                // Combine results from successful sources
+                let allFlights = [];
+                const sourceNames = ['OpenSky', 'Kiwi.com (simulated)', 'Kayak (simulated)', 'Google Flights (simulated)', 'Enhanced Mock'];
+                results.forEach((result, index) => {
+                    if (result.status === 'fulfilled' && result.value && result.value.length > 0) {
+                        console.log(`✅ ${sourceNames[index]} returned ${result.value.length} flights`);
+                        allFlights.push(...result.value);
+                    } else if (result.status === 'rejected') {
+                        console.log(`❌ ${sourceNames[index]} failed:`, result.reason?.message);
+                    }
+                });
+
+                if (allFlights.length > 0) {
+                    // Apply filters
+                    if (maxDays && maxDays > 0) {
+                        allFlights = this.filterFlightsByMaxDays(allFlights, maxDays);
+                    }
+                    if (directFlightOnly) {
+                        allFlights = this.filterDirectFlights(allFlights, directFlightOnly);
+                        console.log(`🎯 After direct flight filter: ${allFlights.length} flights`);
+                    }
+                    console.log(`🎯 Returning ${allFlights.length} flights after all filtering`);
+                    return allFlights.sort((a, b) => a.totalPrice - b.totalPrice);
+                } else {
+                    // If all free services fail, use enhanced mock data as final fallback
+                    console.log('🔄 All sources failed, using final fallback...');
+                    return await this.searchEnhancedMockData(fromDate, toDate, destination, maxDays, directFlightOnly);
+                }
+            } catch (error) {
+                console.warn('Free services failed, using enhanced demo data:', error);
+                return await this.searchEnhancedMockData(fromDate, toDate, destination, maxDays, directFlightOnly);
+            }
+        }
+
+        async searchOpenSkyFlights(fromDate, toDate, destination) {
+            try {
+                console.log('🛰️ Attempting OpenSky Network API...');
+                // OpenSky Network provides free aircraft tracking
+                // We'll use this to get real flight schedules and estimate prices
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
+                
+                const response = await fetch('https://opensky-network.org/api/states/all', {
+                    signal: controller.signal,
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                
+                clearTimeout(timeoutId);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('✅ OpenSky data received');
+                    return this.convertOpenSkyToFlights(data, fromDate, toDate, destination);
+                } else {
+                    console.log('❌ OpenSky API returned:', response.status);
+                    return [];
+                }
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    console.warn('⏰ OpenSky API timeout');
+                } else {
+                    console.warn('❌ OpenSky API failed:', error.message);
+                }
+                return [];
+            }
+        }
+
+        async searchPublicFlightData(fromDate, toDate, destination, directFlightOnly = false) {
+            try {
+                console.log('🌐 Generating realistic flight data...');
+                // Try to get public flight schedule data
+                // This is a placeholder for various public APIs
+                // For demo purposes, we'll simulate this with realistic data
+                
+                // Simulate API delay
+                await new Promise(resolve => setTimeout(resolve, 300));
+                
+                const realisticFlights = this.generateRealisticFlights(fromDate, toDate, destination, 14, directFlightOnly);
+                console.log('✅ Generated realistic flight data:', realisticFlights.length, 'flights');
+                return realisticFlights;
+            } catch (error) {
+                console.warn('❌ Public flight data generation failed:', error);
+                return [];
+            }
+        }
+
+        async searchKayakFlights(fromDate, toDate, destination, directFlightOnly = false) {
+            try {
+                console.log('🏢 Attempting Kayak flight search...');
+                
+                // IMPORTANT: Kayak doesn't provide a public API
+                // This would require server-side web scraping or a proxy service
+                // For now, we'll simulate Kayak-style results with realistic data
+                
+                // Simulate network delay
+                await new Promise(resolve => setTimeout(resolve, 800));
+                
+                // Kayak typically shows competitive prices and multiple airlines
+                const kayakStyleFlights = this.generateKayakStyleFlights(fromDate, toDate, destination, directFlightOnly);
+                console.log('✅ Generated Kayak-style flight data:', kayakStyleFlights.length, 'flights');
+                return kayakStyleFlights;
+                
+            } catch (error) {
+                console.warn('❌ Kayak search simulation failed:', error);
+                return [];
+            }
+        }
+
+        async searchKiwiFlights(fromDate, toDate, destination, directFlightOnly = false) {
+            try {
+                console.log('🥝 Attempting Kiwi.com API search...');
+                
+                // Kiwi.com allows experimentation with their API using "picky" token
+                // This is a real API call, not a simulation!
+                
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+                
+                // Build Kiwi.com API request
+                const params = new URLSearchParams({
+                    fly_from: 'TLV', // Tel Aviv
+                    partner: this.apiConfig.kiwi.partnerId, // "picky" for experimentation
+                    date_from: fromDate,
+                    date_to: fromDate, // Same day for outbound
+                    return_from: toDate,
+                    return_to: toDate, // Same day for return
+                    adults: '1',
+                    curr: 'USD',
+                    limit: '50'
+                });
+
+                // Add destination filter if specified
+                if (destination) {
+                    params.append('fly_to', destination.toUpperCase());
+                }
+
+                const apiUrl = `${this.apiConfig.kiwi.baseUrl}?${params.toString()}`;
+                console.log('🌐 Kiwi API URL:', apiUrl);
+
+                const response = await fetch(apiUrl, {
+                    signal: controller.signal,
+                    headers: {
+                        'Accept': 'application/json',
+                        'User-Agent': 'FlightSearchApp/1.0'
+                    }
+                });
+                
+                clearTimeout(timeoutId);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('✅ Kiwi.com real API data received:', data);
+                    const kiwiFlights = this.parseKiwiApiData(data, fromDate, toDate, directFlightOnly);
+                    console.log('✅ Parsed Kiwi.com flights:', kiwiFlights.length, 'flights');
+                    return kiwiFlights;
+                } else {
+                    console.log('❌ Kiwi.com API returned status:', response.status);
+                    // Fallback to simulation if API fails
+                    return this.generateKiwiStyleFlights(fromDate, toDate, destination, directFlightOnly);
+                }
+                
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    console.warn('⏰ Kiwi.com API timeout');
+                } else {
+                    console.warn('❌ Kiwi.com API failed:', error.message);
+                }
+                // Fallback to simulation
+                return this.generateKiwiStyleFlights(fromDate, toDate, destination, directFlightOnly);
+            }
+        }
+
+        async searchGoogleFlights(fromDate, toDate, destination, directFlightOnly = false) {
+            try {
+                console.log('🌐 Attempting Google Flights search...');
+                
+                // IMPORTANT: Google Flights doesn't provide a public API
+                // This would require Google Travel Partner API (enterprise only)
+                // For now, we'll simulate Google Flights-style results
+                
+                // Simulate network delay
+                await new Promise(resolve => setTimeout(resolve, 600));
+                
+                // Google Flights typically shows clean, sorted results with good prices
+                const googleStyleFlights = this.generateGoogleFlightsStyleFlights(fromDate, toDate, destination, directFlightOnly);
+                console.log('✅ Generated Google Flights-style data:', googleStyleFlights.length, 'flights');
+                return googleStyleFlights;
+                
+            } catch (error) {
+                console.warn('❌ Google Flights search simulation failed:', error);
+                return [];
+            }
+        }
+
+        async searchEnhancedMockData(fromDate, toDate, destination, maxDays = 14, directFlightOnly = false) {
+            // Enhanced mock data with more realistic pricing and schedules
+            return new Promise((resolve, reject) => {
+                // Add timeout to prevent hanging
+                const timeout = setTimeout(() => {
+                    reject(new Error('Search timeout'));
+                }, 10000); // 10 second timeout
+
+                setTimeout(() => {
+                    clearTimeout(timeout);
+                    try {
+                        const enhancedFlights = this.generateEnhancedMockFlights(fromDate, toDate, destination, maxDays, directFlightOnly);
+                        console.log('📊 Using enhanced demo data with realistic pricing');
+                        resolve(enhancedFlights);
+                    } catch (error) {
+                        reject(error);
+                    }
+                }, 500);
+            });
+        }
+
+        convertOpenSkyToFlights(openSkyData, fromDate, toDate, destination) {
+            // Convert OpenSky aircraft data to flight search results
+            const flights = [];
+            
+            if (openSkyData.states) {
+                openSkyData.states.forEach(state => {
+                    // state[0] = icao24, state[1] = callsign, state[5] = longitude, state[6] = latitude
+                    const callsign = state[1]?.trim();
+                    if (callsign && this.isRelevantFlight(callsign, destination)) {
+                        const flight = this.createFlightFromOpenSky(state, fromDate, toDate);
+                        if (flight) flights.push(flight);
+                    }
+                });
+            }
+            
+            return flights.slice(0, 10); // Limit results
+        }
+
+        generateRealisticFlights(fromDate, toDate, destination, maxDays = 14, directFlightOnly = false) {
+            // Generate flights based on real airline routes and seasonal pricing
+            const realisticRoutes = [
+                { dest: 'London', code: 'LHR', basePrice: 280, airlines: ['BA', 'LY', 'VS'], directAvailable: true },
+                { dest: 'Paris', code: 'CDG', basePrice: 300, airlines: ['AF', 'LY'], directAvailable: true },
+                { dest: 'Rome', code: 'FCO', basePrice: 150, airlines: ['FR', 'AZ', 'LY'], directAvailable: true },
+                { dest: 'Frankfurt', code: 'FRA', basePrice: 250, airlines: ['LH', 'LY'], directAvailable: true },
+                { dest: 'Amsterdam', code: 'AMS', basePrice: 220, airlines: ['KL', 'LY'], directAvailable: true },
+                { dest: 'Dubai', code: 'DXB', basePrice: 380, airlines: ['EK', 'FZ', 'LY'], directAvailable: true },
+                { dest: 'New York', code: 'JFK', basePrice: 650, airlines: ['LY', 'B6', 'DL'], directAvailable: true },
+                { dest: 'Barcelona', code: 'BCN', basePrice: 180, airlines: ['VY', 'FR', 'LY'], directAvailable: false },
+                { dest: 'Athens', code: 'ATH', basePrice: 160, airlines: ['A3', 'LY', 'FR'], directAvailable: true }
+            ];
+
+            let filteredRoutes = destination 
+                ? realisticRoutes.filter(r => 
+                    r.dest.toLowerCase().includes(destination.toLowerCase()) ||
+                    r.code.toLowerCase().includes(destination.toLowerCase()))
+                : realisticRoutes;
+
+            // Filter by direct flight availability if requested
+            if (directFlightOnly) {
+                filteredRoutes = filteredRoutes.filter(r => r.directAvailable);
+                console.log(`🛩️ Filtered to ${filteredRoutes.length} destinations with direct flights`);
+            }
+
+            const flights = [];
+            filteredRoutes.forEach(route => {
+                route.airlines.forEach(airline => {
+                    const roundTrip = this.generateRealisticRoundTrip(route, airline, fromDate, toDate, maxDays, directFlightOnly);
+                    if (roundTrip) flights.push(roundTrip);
+                });
+            });
+
+            return flights.sort((a, b) => a.totalPrice - b.totalPrice);
+        }
+
+        generateEnhancedMockFlights(fromDate, toDate, destination, maxDays = 14, directFlightOnly = false) {
+            // Enhanced mock data with seasonal pricing and realistic variations
+            const baseFlights = this.generateRealisticFlights(fromDate, toDate, destination, maxDays, directFlightOnly);
+            
+            // Add price variations based on dates
+            const departureDate = new Date(fromDate);
+            const isWeekend = departureDate.getDay() === 0 || departureDate.getDay() === 6;
+            const isHighSeason = departureDate.getMonth() >= 5 && departureDate.getMonth() <= 8; // Summer
+            
+            let enhancedFlights = baseFlights.map(flight => ({
+                ...flight,
+                totalPrice: this.adjustPriceForSeasonality(flight.totalPrice, isWeekend, isHighSeason),
+                outbound: {
+                    ...flight.outbound,
+                    price: this.adjustPriceForSeasonality(flight.outbound.price, isWeekend, isHighSeason)
+                },
+                return: {
+                    ...flight.return,
+                    price: this.adjustPriceForSeasonality(flight.return.price, isWeekend, isHighSeason)
+                }
+            }));
+
+            // Apply filters
+            if (maxDays && maxDays > 0) {
+                enhancedFlights = this.filterFlightsByMaxDays(enhancedFlights, maxDays);
+            }
+            if (directFlightOnly) {
+                enhancedFlights = this.filterDirectFlights(enhancedFlights, directFlightOnly);
+            }
+
+            return enhancedFlights;
+        }
+
+        generateRealisticRoundTrip(route, airlineCode, fromDate, toDate, maxDays = 14, directFlightOnly = false) {
+            const priceVariation = 0.8 + (Math.random() * 0.4); // ±20% price variation
+            const outboundPrice = Math.round(route.basePrice * priceVariation);
+            const returnPrice = Math.round(route.basePrice * (0.9 + Math.random() * 0.2)); // Return slightly different
+
+            // Generate return date within maxDays limit
+            const outboundDate = new Date(fromDate);
+            const maxReturnDate = new Date(outboundDate);
+            maxReturnDate.setDate(maxReturnDate.getDate() + maxDays);
+            
+            const requestedToDate = new Date(toDate);
+            const actualToDate = requestedToDate < maxReturnDate ? requestedToDate : maxReturnDate;
+            
+            // Random return date between departure + 1 day and max allowed date
+            const minReturnDate = new Date(outboundDate);
+            minReturnDate.setDate(minReturnDate.getDate() + 1);
+            
+            const returnDate = new Date(minReturnDate.getTime() + Math.random() * (actualToDate.getTime() - minReturnDate.getTime()));
+
+            // Generate realistic durations based on route and direct flight preference
+            const outboundDuration = this.generateRealisticDuration(route, directFlightOnly);
+            const returnDuration = this.generateRealisticDuration(route, directFlightOnly);
+
+            return {
+                id: `${route.code}-${airlineCode}-${Date.now()}`,
+                outbound: {
+                    airline: this.getAirlineName(airlineCode),
+                    airlineCode: airlineCode,
+                    from: 'Tel Aviv',
+                    fromCode: 'TLV',
+                    destination: route.dest,
+                    destinationCode: route.code,
+                    price: outboundPrice,
+                    currency: 'USD',
+                    departureDate: fromDate,
+                    departureTime: this.generateRandomTime(),
+                    arrivalTime: this.generateRandomTime(),
+                    duration: outboundDuration,
+                    direction: 'outbound',
+                    bookingUrl: this.getAirlineUrl(airlineCode)
+                },
+                return: {
+                    airline: this.getAirlineName(airlineCode),
+                    airlineCode: airlineCode,
+                    from: route.dest,
+                    fromCode: route.code,
+                    destination: 'Tel Aviv',
+                    destinationCode: 'TLV',
+                    price: returnPrice,
+                    currency: 'USD',
+                    departureDate: returnDate.toISOString().split('T')[0],
+                    departureTime: this.generateRandomTime(),
+                    arrivalTime: this.generateRandomTime(),
+                    duration: returnDuration,
+                    direction: 'return',
+                    bookingUrl: this.getAirlineUrl(airlineCode)
+                },
+                totalPrice: outboundPrice + returnPrice,
+                destination: route.dest,
+                destinationCode: route.code,
+                airlines: this.getAirlineName(airlineCode),
+                currency: 'USD'
+            };
+        }
+
+        adjustPriceForSeasonality(basePrice, isWeekend, isHighSeason) {
+            let adjustedPrice = basePrice;
+            
+            if (isWeekend) adjustedPrice *= 1.15; // 15% weekend premium
+            if (isHighSeason) adjustedPrice *= 1.25; // 25% high season premium
+            
+            return Math.round(adjustedPrice);
+        }
+
+        generateKayakStyleFlights(fromDate, toDate, destination, directFlightOnly = false) {
+            // Kayak typically shows competitive prices and multiple options
+            const kayakRoutes = [
+                { dest: 'London', code: 'LHR', basePrice: 285, airlines: ['BA', 'LY', 'VS'], directAvailable: true, kayakSpecial: true },
+                { dest: 'Paris', code: 'CDG', basePrice: 295, airlines: ['AF', 'LY'], directAvailable: true, kayakSpecial: false },
+                { dest: 'Rome', code: 'FCO', basePrice: 145, airlines: ['FR', 'AZ', 'LY'], directAvailable: true, kayakSpecial: true },
+                { dest: 'Barcelona', code: 'BCN', basePrice: 175, airlines: ['VY', 'FR', 'LY'], directAvailable: false, kayakSpecial: true },
+                { dest: 'Amsterdam', code: 'AMS', basePrice: 215, airlines: ['KL', 'LY'], directAvailable: true, kayakSpecial: false }
+            ];
+
+            let filteredRoutes = destination 
+                ? kayakRoutes.filter(r => 
+                    r.dest.toLowerCase().includes(destination.toLowerCase()) ||
+                    r.code.toLowerCase().includes(destination.toLowerCase()))
+                : kayakRoutes;
+
+            if (directFlightOnly) {
+                filteredRoutes = filteredRoutes.filter(r => r.directAvailable);
+            }
+
+            const flights = [];
+            filteredRoutes.forEach(route => {
+                route.airlines.forEach(airline => {
+                    const flight = this.generateKayakRoundTrip(route, airline, fromDate, toDate, directFlightOnly);
+                    if (flight) flights.push(flight);
+                });
+            });
+
+            return flights.sort((a, b) => a.totalPrice - b.totalPrice);
+        }
+
+        generateGoogleFlightsStyleFlights(fromDate, toDate, destination, directFlightOnly = false) {
+            // Google Flights typically shows cleaner, more sorted results
+            const googleRoutes = [
+                { dest: 'London', code: 'LHR', basePrice: 290, airlines: ['BA', 'LY'], directAvailable: true, googleRank: 1 },
+                { dest: 'Paris', code: 'CDG', basePrice: 305, airlines: ['AF', 'LY'], directAvailable: true, googleRank: 2 },
+                { dest: 'Frankfurt', code: 'FRA', basePrice: 255, airlines: ['LH', 'LY'], directAvailable: true, googleRank: 3 },
+                { dest: 'Amsterdam', code: 'AMS', basePrice: 225, airlines: ['KL', 'LY'], directAvailable: true, googleRank: 4 },
+                { dest: 'Dubai', code: 'DXB', basePrice: 375, airlines: ['EK', 'LY'], directAvailable: true, googleRank: 5 }
+            ];
+
+            let filteredRoutes = destination 
+                ? googleRoutes.filter(r => 
+                    r.dest.toLowerCase().includes(destination.toLowerCase()) ||
+                    r.code.toLowerCase().includes(destination.toLowerCase()))
+                : googleRoutes;
+
+            if (directFlightOnly) {
+                filteredRoutes = filteredRoutes.filter(r => r.directAvailable);
+            }
+
+            const flights = [];
+            filteredRoutes.forEach(route => {
+                // Google typically shows fewer airlines but better prices
+                const primaryAirline = route.airlines[0];
+                const flight = this.generateGoogleRoundTrip(route, primaryAirline, fromDate, toDate, directFlightOnly);
+                if (flight) flights.push(flight);
+            });
+
+            return flights.sort((a, b) => a.totalPrice - b.totalPrice);
+        }
+
+        generateKayakRoundTrip(route, airlineCode, fromDate, toDate, directFlightOnly) {
+            // Kayak-style pricing (often competitive)
+            const priceVariation = 0.85 + (Math.random() * 0.3); // Slightly better prices
+            const outboundPrice = Math.round(route.basePrice * priceVariation);
+            const returnPrice = Math.round(route.basePrice * (0.88 + Math.random() * 0.24));
+
+            const outboundDate = new Date(fromDate);
+            const returnDate = new Date(toDate);
+
+            return {
+                id: `kayak-${route.code}-${airlineCode}-${Date.now()}`,
+                outbound: {
+                    airline: this.getAirlineName(airlineCode),
+                    airlineCode: airlineCode,
+                    from: 'Tel Aviv',
+                    fromCode: 'TLV',
+                    destination: route.dest,
+                    destinationCode: route.code,
+                    price: outboundPrice,
+                    currency: 'USD',
+                    departureDate: fromDate,
+                    departureTime: this.generateRandomTime(),
+                    arrivalTime: this.generateRandomTime(),
+                    duration: this.generateRealisticDuration(route, directFlightOnly),
+                    direction: 'outbound',
+                    bookingUrl: this.getAirlineUrl(airlineCode),
+                    source: 'Kayak'
+                },
+                return: {
+                    airline: this.getAirlineName(airlineCode),
+                    airlineCode: airlineCode,
+                    from: route.dest,
+                    fromCode: route.code,
+                    destination: 'Tel Aviv',
+                    destinationCode: 'TLV',
+                    price: returnPrice,
+                    currency: 'USD',
+                    departureDate: toDate,
+                    departureTime: this.generateRandomTime(),
+                    arrivalTime: this.generateRandomTime(),
+                    duration: this.generateRealisticDuration(route, directFlightOnly),
+                    direction: 'return',
+                    bookingUrl: this.getAirlineUrl(airlineCode),
+                    source: 'Kayak'
+                },
+                totalPrice: outboundPrice + returnPrice,
+                destination: route.dest,
+                destinationCode: route.code,
+                airlines: this.getAirlineName(airlineCode),
+                currency: 'USD',
+                source: 'Kayak'
+            };
+        }
+
+        generateGoogleRoundTrip(route, airlineCode, fromDate, toDate, directFlightOnly) {
+            // Google Flights style pricing (often optimized)
+            const priceVariation = 0.9 + (Math.random() * 0.2); // More consistent pricing
+            const outboundPrice = Math.round(route.basePrice * priceVariation);
+            const returnPrice = Math.round(route.basePrice * (0.92 + Math.random() * 0.16));
+
+            return {
+                id: `google-${route.code}-${airlineCode}-${Date.now()}`,
+                outbound: {
+                    airline: this.getAirlineName(airlineCode),
+                    airlineCode: airlineCode,
+                    from: 'Tel Aviv',
+                    fromCode: 'TLV',
+                    destination: route.dest,
+                    destinationCode: route.code,
+                    price: outboundPrice,
+                    currency: 'USD',
+                    departureDate: fromDate,
+                    departureTime: this.generateRandomTime(),
+                    arrivalTime: this.generateRandomTime(),
+                    duration: this.generateRealisticDuration(route, directFlightOnly),
+                    direction: 'outbound',
+                    bookingUrl: this.getAirlineUrl(airlineCode),
+                    source: 'Google Flights'
+                },
+                return: {
+                    airline: this.getAirlineName(airlineCode),
+                    airlineCode: airlineCode,
+                    from: route.dest,
+                    fromCode: route.code,
+                    destination: 'Tel Aviv',
+                    destinationCode: 'TLV',
+                    price: returnPrice,
+                    currency: 'USD',
+                    departureDate: toDate,
+                    departureTime: this.generateRandomTime(),
+                    arrivalTime: this.generateRandomTime(),
+                    duration: this.generateRealisticDuration(route, directFlightOnly),
+                    direction: 'return',
+                    bookingUrl: this.getAirlineUrl(airlineCode),
+                    source: 'Google Flights'
+                },
+                totalPrice: outboundPrice + returnPrice,
+                destination: route.dest,
+                destinationCode: route.code,
+                airlines: this.getAirlineName(airlineCode),
+                currency: 'USD',
+                source: 'Google Flights'
+            };
+        }
+
+        parseKiwiApiData(kiwiData, fromDate, toDate, directFlightOnly = false) {
+            const flights = [];
+            
+            if (kiwiData && kiwiData.data && Array.isArray(kiwiData.data)) {
+                kiwiData.data.forEach(flight => {
+                    try {
+                        // Kiwi.com returns round-trip flights as single objects
+                        const roundTrip = this.convertKiwiToRoundTrip(flight, fromDate, toDate);
+                        if (roundTrip) {
+                            // Apply direct flight filter if needed
+                            if (!directFlightOnly || (this.isDirectFlight(roundTrip.outbound) && this.isDirectFlight(roundTrip.return))) {
+                                flights.push(roundTrip);
+                            }
+                        }
+                    } catch (error) {
+                        console.warn('Error parsing Kiwi flight:', error);
+                    }
+                });
+            }
+            
+            return flights;
+        }
+
+        convertKiwiToRoundTrip(kiwiFlight, fromDate, toDate) {
+            // Convert Kiwi.com API response to our round-trip format
+            const outboundPrice = Math.round(kiwiFlight.price / 2); // Split price for display
+            const returnPrice = Math.round(kiwiFlight.price / 2);
+            
+            // Extract route information
+            const route = kiwiFlight.route || [];
+            const outboundRoute = route.find(r => r.flyFrom === 'TLV') || route[0];
+            const returnRoute = route.find(r => r.flyTo === 'TLV') || route[route.length - 1];
+            
+            if (!outboundRoute || !returnRoute) {
+                return null;
+            }
+
+            return {
+                id: `kiwi-${kiwiFlight.id}`,
+                outbound: {
+                    airline: outboundRoute.airline || 'Unknown',
+                    airlineCode: outboundRoute.airline || 'XX',
+                    from: 'Tel Aviv',
+                    fromCode: 'TLV',
+                    destination: kiwiFlight.cityTo || outboundRoute.cityTo,
+                    destinationCode: kiwiFlight.flyTo || outboundRoute.flyTo,
+                    price: outboundPrice,
+                    currency: 'USD',
+                    departureDate: fromDate,
+                    departureTime: this.formatKiwiTime(outboundRoute.dTime),
+                    arrivalTime: this.formatKiwiTime(outboundRoute.aTime),
+                    duration: this.formatKiwiDuration(outboundRoute.fly_duration),
+                    direction: 'outbound',
+                    bookingUrl: kiwiFlight.deep_link || this.getAirlineUrl(outboundRoute.airline),
+                    source: 'Kiwi.com (Real API)'
+                },
+                return: {
+                    airline: returnRoute.airline || 'Unknown',
+                    airlineCode: returnRoute.airline || 'XX',
+                    from: kiwiFlight.cityTo || returnRoute.cityFrom,
+                    fromCode: kiwiFlight.flyTo || returnRoute.flyFrom,
+                    destination: 'Tel Aviv',
+                    destinationCode: 'TLV',
+                    price: returnPrice,
+                    currency: 'USD',
+                    departureDate: toDate,
+                    departureTime: this.formatKiwiTime(returnRoute.dTime),
+                    arrivalTime: this.formatKiwiTime(returnRoute.aTime),
+                    duration: this.formatKiwiDuration(returnRoute.fly_duration),
+                    direction: 'return',
+                    bookingUrl: kiwiFlight.deep_link || this.getAirlineUrl(returnRoute.airline),
+                    source: 'Kiwi.com (Real API)'
+                },
+                totalPrice: kiwiFlight.price,
+                destination: kiwiFlight.cityTo,
+                destinationCode: kiwiFlight.flyTo,
+                airlines: outboundRoute.airline === returnRoute.airline ? 
+                    this.getAirlineName(outboundRoute.airline) : 
+                    `${this.getAirlineName(outboundRoute.airline)} / ${this.getAirlineName(returnRoute.airline)}`,
+                currency: 'USD',
+                source: 'Kiwi.com (Real API)'
+            };
+        }
+
+        generateKiwiStyleFlights(fromDate, toDate, destination, directFlightOnly = false) {
+            // Fallback simulation for when Kiwi API fails
+            const kiwiRoutes = [
+                { dest: 'London', code: 'LHR', basePrice: 275, airlines: ['BA', 'LY'], directAvailable: true },
+                { dest: 'Paris', code: 'CDG', basePrice: 285, airlines: ['AF', 'LY'], directAvailable: true },
+                { dest: 'Rome', code: 'FCO', basePrice: 140, airlines: ['FR', 'AZ'], directAvailable: true },
+                { dest: 'Prague', code: 'PRG', basePrice: 165, airlines: ['FR', 'OK'], directAvailable: false },
+                { dest: 'Vienna', code: 'VIE', basePrice: 185, airlines: ['OS', 'LY'], directAvailable: true },
+                { dest: 'Berlin', code: 'BER', basePrice: 195, airlines: ['AB', 'LH'], directAvailable: false }
+            ];
+
+            let filteredRoutes = destination 
+                ? kiwiRoutes.filter(r => 
+                    r.dest.toLowerCase().includes(destination.toLowerCase()) ||
+                    r.code.toLowerCase().includes(destination.toLowerCase()))
+                : kiwiRoutes;
+
+            if (directFlightOnly) {
+                filteredRoutes = filteredRoutes.filter(r => r.directAvailable);
+            }
+
+            const flights = [];
+            filteredRoutes.forEach(route => {
+                route.airlines.forEach(airline => {
+                    const flight = this.generateKiwiRoundTrip(route, airline, fromDate, toDate, directFlightOnly);
+                    if (flight) flights.push(flight);
+                });
+            });
+
+            return flights.sort((a, b) => a.totalPrice - b.totalPrice);
+        }
+
+        generateKiwiRoundTrip(route, airlineCode, fromDate, toDate, directFlightOnly) {
+            // Kiwi-style pricing (often very competitive, especially for European routes)
+            const priceVariation = 0.75 + (Math.random() * 0.35); // Often better prices than competitors
+            const outboundPrice = Math.round(route.basePrice * priceVariation);
+            const returnPrice = Math.round(route.basePrice * (0.8 + Math.random() * 0.3));
+
+            return {
+                id: `kiwi-sim-${route.code}-${airlineCode}-${Date.now()}`,
+                outbound: {
+                    airline: this.getAirlineName(airlineCode),
+                    airlineCode: airlineCode,
+                    from: 'Tel Aviv',
+                    fromCode: 'TLV',
+                    destination: route.dest,
+                    destinationCode: route.code,
+                    price: outboundPrice,
+                    currency: 'USD',
+                    departureDate: fromDate,
+                    departureTime: this.generateRandomTime(),
+                    arrivalTime: this.generateRandomTime(),
+                    duration: this.generateRealisticDuration(route, directFlightOnly),
+                    direction: 'outbound',
+                    bookingUrl: this.getAirlineUrl(airlineCode),
+                    source: 'Kiwi.com (simulated)'
+                },
+                return: {
+                    airline: this.getAirlineName(airlineCode),
+                    airlineCode: airlineCode,
+                    from: route.dest,
+                    fromCode: route.code,
+                    destination: 'Tel Aviv',
+                    destinationCode: 'TLV',
+                    price: returnPrice,
+                    currency: 'USD',
+                    departureDate: toDate,
+                    departureTime: this.generateRandomTime(),
+                    arrivalTime: this.generateRandomTime(),
+                    duration: this.generateRealisticDuration(route, directFlightOnly),
+                    direction: 'return',
+                    bookingUrl: this.getAirlineUrl(airlineCode),
+                    source: 'Kiwi.com (simulated)'
+                },
+                totalPrice: outboundPrice + returnPrice,
+                destination: route.dest,
+                destinationCode: route.code,
+                airlines: this.getAirlineName(airlineCode),
+                currency: 'USD',
+                source: 'Kiwi.com (simulated)'
+            };
+        }
+
+        formatKiwiTime(timestamp) {
+            // Convert Kiwi.com timestamp to HH:MM format
+            if (!timestamp) return '00:00';
+            const date = new Date(timestamp * 1000);
+            return date.toTimeString().substring(0, 5);
+        }
+
+        formatKiwiDuration(durationString) {
+            // Convert Kiwi.com duration to "Xh Ym" format
+            if (!durationString) return '0h 0m';
+            // Kiwi returns duration like "02:30" (hours:minutes)
+            const parts = durationString.split(':');
+            if (parts.length === 2) {
+                return `${parseInt(parts[0])}h ${parseInt(parts[1])}m`;
+            }
+            return durationString;
+        }
+
+        generateRandomTime() {
+            const hours = Math.floor(Math.random() * 24);
+            const minutes = Math.floor(Math.random() * 60);
+            return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+        }
+
+        generateRandomDuration() {
+            const hours = 2 + Math.floor(Math.random() * 8); // 2-10 hours
+            const minutes = Math.floor(Math.random() * 60);
+            return `${hours}h ${minutes}m`;
+        }
+
+        generateRealisticDuration(route, directFlightOnly = false) {
+            // Generate realistic flight durations based on actual routes
+            const durations = {
+                'LHR': { direct: [4, 5], connecting: [6, 8] },
+                'CDG': { direct: [4, 5], connecting: [6, 9] },
+                'FCO': { direct: [3, 4], connecting: [5, 7] },
+                'IST': { direct: [1, 2], connecting: [4, 6] },
+                'FRA': { direct: [4, 5], connecting: [6, 8] },
+                'AMS': { direct: [4, 5], connecting: [6, 8] },
+                'DXB': { direct: [6, 7], connecting: [9, 12] },
+                'JFK': { direct: [11, 13], connecting: [14, 18] },
+                'BCN': { direct: [4, 5], connecting: [6, 8] },
+                'ATH': { direct: [2, 3], connecting: [5, 7] }
+            };
+
+            const routeDuration = durations[route.code] || { direct: [3, 6], connecting: [6, 10] };
+            const durationRange = directFlightOnly ? routeDuration.direct : 
+                (Math.random() < 0.7 ? routeDuration.direct : routeDuration.connecting);
+
+            const hours = durationRange[0] + Math.floor(Math.random() * (durationRange[1] - durationRange[0] + 1));
+            const minutes = Math.floor(Math.random() * 60);
+
+            return `${hours}h ${minutes}m`;
+        }
+
+        isRelevantFlight(callsign, destination) {
+            // Check if this flight is relevant to our search
+            const israelAirports = ['TLV', 'SDV', 'VDA'];
+            const commonAirlines = ['LY', 'TK', 'LH', 'AF', 'BA', 'EK'];
+            
+            return commonAirlines.some(airline => callsign.includes(airline));
+        }
+
+        createFlightFromOpenSky(state, fromDate, toDate) {
+            // Create a flight object from OpenSky data
+            // This is simplified - in practice you'd need more data processing
+            return null; // Placeholder for now
+        }
+
+        async searchWithKiwi(fromDate, toDate, destination, maxDays = 14, directFlightOnly = false) {
+            try {
+                console.log('🥝 Using Kiwi.com API for real flight search...');
+                
+                // Use the real Kiwi.com API with "picky" token
+                const flights = await this.searchKiwiFlights(fromDate, toDate, destination, directFlightOnly);
+                
+                // Apply filters
+                let filteredFlights = flights;
+                if (maxDays && maxDays > 0) {
+                    filteredFlights = this.filterFlightsByMaxDays(filteredFlights, maxDays);
+                }
+                if (directFlightOnly) {
+                    filteredFlights = this.filterDirectFlights(filteredFlights, directFlightOnly);
+                }
+                
+                return filteredFlights.sort((a, b) => a.totalPrice - b.totalPrice);
+                
+            } catch (error) {
+                console.error('Kiwi.com API search failed:', error);
+                throw error;
+            }
+        }
+
+        async searchWithAmadeus(fromDate, toDate, destination, maxDays = 14, directFlightOnly = false, searchParams = {}) {
+            try {
+                console.log('🏆 Using Amadeus API for real flight search...');
+                
+                // First, get OAuth2 access token
+                const accessToken = await this.getAmadeusAccessToken();
+                if (!accessToken) {
+                    throw new Error('Failed to get Amadeus access token');
+                }
+                
+                // Define search destinations - either specific or multiple destinations
+                const originCode = 'TLV'; // Tel Aviv airport code
+                let destinationCodes = [];
+                
+                if (destination && destination.trim()) {
+                    // Single destination specified
+                    const destCode = this.getAirportCodeFromInput(destination.trim());
+                    if (destCode) {
+                        destinationCodes = [destCode];
+                    } else {
+                        throw new Error(`Invalid destination: ${destination}. Please use a valid city name or airport code.`);
+                    }
+                } else {
+                    // Multiple popular destinations
+                    destinationCodes = ['LHR', 'CDG', 'FRA', 'FCO', 'AMS', 'ZUR', 'DXB', 'IST', 'BCN', 'ATH', 'VIE', 'BER', 'MAD', 'MUC', 'JFK', 'LAX'];
+                }
+
+                const allFlights = [];
+
+                // Enhanced search parameters from Amadeus API
+                const {
+                    adults = 1,
+                    children = 0,
+                    infants = 0,
+                    travelClass = 'ECONOMY', // ECONOMY, PREMIUM_ECONOMY, BUSINESS, FIRST
+                    currencyCode = 'USD',
+                    maxResults = 50, // Increased from 10 to 50
+                    nonStop = directFlightOnly,
+                    maxPrice = null,
+                    includedAirlines = null,
+                    excludedAirlines = null
+                } = searchParams;
+
+                // Generate date range for flexible search
+                const departureStart = new Date(fromDate);
+                const departureEnd = new Date(fromDate);
+                departureEnd.setDate(departureEnd.getDate() + 3); // 3-day flexibility
+                
+                const returnStart = new Date(toDate);
+                returnStart.setDate(returnStart.getDate() - 3); // 3-day flexibility  
+                const returnEnd = new Date(toDate);
+
+                for (const destCode of destinationCodes) {
+                    try {
+                        console.log(`🔍 Searching flights to ${destCode} with date flexibility...`);
+                        
+                        // Search for multiple departure and return date combinations
+                        const dateRange = this.generateDateRange(departureStart, departureEnd, returnStart, returnEnd, maxDays);
+                        
+                        for (const dateCombo of dateRange) {
+                            // Build comprehensive search URL with all parameters
+                            const params = new URLSearchParams({
+                                originLocationCode: originCode,
+                                destinationLocationCode: destCode,
+                                departureDate: dateCombo.departure,
+                                returnDate: dateCombo.return,
+                                adults: adults.toString(),
+                                currencyCode: currencyCode,
+                                max: Math.min(maxResults, 20).toString() // Limit per date combo
+                            });
+
+                            // Add optional parameters
+                            if (children > 0) params.append('children', children.toString());
+                            if (infants > 0) params.append('infants', infants.toString());
+                            if (travelClass !== 'ECONOMY') params.append('travelClass', travelClass);
+                            if (nonStop) params.append('nonStop', 'true');
+                            if (maxPrice) params.append('maxPrice', maxPrice.toString());
+                            if (includedAirlines) params.append('includedAirlineCodes', includedAirlines);
+                            if (excludedAirlines) params.append('excludedAirlineCodes', excludedAirlines);
+                            
+                            const searchUrl = `${this.apiConfig.amadeus.baseUrl}?${params.toString()}`;
+                            
+                            const response = await fetch(searchUrl, {
+                                headers: {
+                                    'Authorization': `Bearer ${accessToken}`,
+                                    'Content-Type': 'application/json'
+                                }
+                            });
+
+                            if (response.ok) {
+                                const data = await response.json();
+                                console.log(`✅ Amadeus returned ${data.data?.length || 0} flight offers for ${destCode} on ${dateCombo.departure}/${dateCombo.return}`);
+                                
+                                const roundTrips = this.parseAmadeusFlightOffers(data, destCode, directFlightOnly);
+                                allFlights.push(...roundTrips);
+                                } else {
+                                const errorText = await response.text();
+                                console.warn(`❌ Amadeus API error for ${destCode}:`, response.status, errorText);
+                            }
+                            
+                            // Add small delay between requests to avoid rate limiting
+                            await new Promise(resolve => setTimeout(resolve, 200));
+                        }
+                        
+                    } catch (error) {
+                        console.warn(`❌ Error fetching flights for ${destCode}:`, error.message);
+                    }
+                }
+
+                // Apply filters
+                let filteredFlights = allFlights;
+                if (maxDays && maxDays > 0) {
+                    filteredFlights = this.filterFlightsByMaxDays(filteredFlights, maxDays);
+                }
+                if (directFlightOnly) {
+                    filteredFlights = this.filterDirectFlights(filteredFlights, directFlightOnly);
+                }
+
+                console.log(`🎯 Amadeus returned ${filteredFlights.length} flights after filtering`);
+                return filteredFlights.sort((a, b) => a.totalPrice - b.totalPrice);
+
+            } catch (error) {
+                console.error('❌ Amadeus API search failed:', error);
+                throw error;
+            }
+        }
+
+        generateDateRange(departureStart, departureEnd, returnStart, returnEnd, maxDays) {
+            const dateRange = [];
+            const depStart = new Date(departureStart);
+            const depEnd = new Date(departureEnd);
+            const retStart = new Date(returnStart);
+            const retEnd = new Date(returnEnd);
+
+            // Generate date combinations within the range
+            for (let depDate = new Date(depStart); depDate <= depEnd; depDate.setDate(depDate.getDate() + 1)) {
+                for (let retDate = new Date(retStart); retDate <= retEnd; retDate.setDate(retDate.getDate() + 1)) {
+                    const tripDuration = Math.ceil((retDate - depDate) / (1000 * 60 * 60 * 24));
+                    if (tripDuration > 0 && tripDuration <= maxDays) {
+                        dateRange.push({
+                            departure: depDate.toISOString().split('T')[0],
+                            return: retDate.toISOString().split('T')[0]
+                        });
+                    }
+                }
+            }
+
+            return dateRange.slice(0, 5); // Limit to 5 date combinations to avoid too many API calls
+        }
+
+        getAirportCodeFromInput(input) {
+            const inputUpper = input.toUpperCase();
+            
+            // Direct airport code mapping
+            const airportCodes = {
+                // Major European cities
+                'LONDON': 'LHR', 'LHR': 'LHR', 'HEATHROW': 'LHR',
+                'PARIS': 'CDG', 'CDG': 'CDG', 'CHARLES DE GAULLE': 'CDG',
+                'FRANKFURT': 'FRA', 'FRA': 'FRA',
+                'ROME': 'FCO', 'FCO': 'FCO', 'FIUMICINO': 'FCO',
+                'AMSTERDAM': 'AMS', 'AMS': 'AMS', 'SCHIPHOL': 'AMS',
+                'ZURICH': 'ZUR', 'ZUR': 'ZUR',
+                'BARCELONA': 'BCN', 'BCN': 'BCN',
+                'ATHENS': 'ATH', 'ATH': 'ATH',
+                'VIENNA': 'VIE', 'VIE': 'VIE',
+                'BERLIN': 'BER', 'BER': 'BER',
+                'MADRID': 'MAD', 'MAD': 'MAD', 'BARAJAS': 'MAD',
+                'MUNICH': 'MUC', 'MUC': 'MUC',
+                
+                // Middle East & Asia
+                'DUBAI': 'DXB', 'DXB': 'DXB',
+                'ISTANBUL': 'IST', 'IST': 'IST',
+                'DOHA': 'DOH', 'DOH': 'DOH',
+                'ABU DHABI': 'AUH', 'AUH': 'AUH',
+                
+                // North America
+                'NEW YORK': 'JFK', 'JFK': 'JFK', 'NYC': 'JFK',
+                'LOS ANGELES': 'LAX', 'LAX': 'LAX', 'LA': 'LAX',
+                'CHICAGO': 'ORD', 'ORD': 'ORD',
+                'MIAMI': 'MIA', 'MIA': 'MIA',
+                'TORONTO': 'YYZ', 'YYZ': 'YYZ',
+                
+                // UK cities
+                'MANCHESTER': 'MAN', 'MAN': 'MAN',
+                'EDINBURGH': 'EDI', 'EDI': 'EDI',
+                'GLASGOW': 'GLA', 'GLA': 'GLA',
+                
+                // Other European cities
+                'BRUSSELS': 'BRU', 'BRU': 'BRU',
+                'COPENHAGEN': 'CPH', 'CPH': 'CPH',
+                'STOCKHOLM': 'ARN', 'ARN': 'ARN',
+                'OSLO': 'OSL', 'OSL': 'OSL',
+                'HELSINKI': 'HEL', 'HEL': 'HEL',
+                'PRAGUE': 'PRG', 'PRG': 'PRG',
+                'BUDAPEST': 'BUD', 'BUD': 'BUD',
+                'WARSAW': 'WAW', 'WAW': 'WAW',
+                'LISBON': 'LIS', 'LIS': 'LIS',
+                'MILAN': 'MXP', 'MXP': 'MXP', 'MALPENSA': 'MXP'
+            };
+
+            return airportCodes[inputUpper] || null;
+        }
+
+        getValidDestinations() {
+            return [
+                // European cities
+                { code: 'LHR', city: 'London', country: 'United Kingdom' },
+                { code: 'CDG', city: 'Paris', country: 'France' },
+                { code: 'FRA', city: 'Frankfurt', country: 'Germany' },
+                { code: 'FCO', city: 'Rome', country: 'Italy' },
+                { code: 'AMS', city: 'Amsterdam', country: 'Netherlands' },
+                { code: 'ZUR', city: 'Zurich', country: 'Switzerland' },
+                { code: 'BCN', city: 'Barcelona', country: 'Spain' },
+                { code: 'ATH', city: 'Athens', country: 'Greece' },
+                { code: 'VIE', city: 'Vienna', country: 'Austria' },
+                { code: 'BER', city: 'Berlin', country: 'Germany' },
+                { code: 'MAD', city: 'Madrid', country: 'Spain' },
+                { code: 'MUC', city: 'Munich', country: 'Germany' },
+                { code: 'MAN', city: 'Manchester', country: 'United Kingdom' },
+                { code: 'EDI', city: 'Edinburgh', country: 'United Kingdom' },
+                { code: 'BRU', city: 'Brussels', country: 'Belgium' },
+                { code: 'CPH', city: 'Copenhagen', country: 'Denmark' },
+                { code: 'ARN', city: 'Stockholm', country: 'Sweden' },
+                { code: 'OSL', city: 'Oslo', country: 'Norway' },
+                { code: 'HEL', city: 'Helsinki', country: 'Finland' },
+                { code: 'PRG', city: 'Prague', country: 'Czech Republic' },
+                { code: 'BUD', city: 'Budapest', country: 'Hungary' },
+                { code: 'WAW', city: 'Warsaw', country: 'Poland' },
+                { code: 'LIS', city: 'Lisbon', country: 'Portugal' },
+                { code: 'MXP', city: 'Milan', country: 'Italy' },
+                
+                // Middle East & Asia
+                { code: 'DXB', city: 'Dubai', country: 'United Arab Emirates' },
+                { code: 'IST', city: 'Istanbul', country: 'Turkey' },
+                { code: 'DOH', city: 'Doha', country: 'Qatar' },
+                { code: 'AUH', city: 'Abu Dhabi', country: 'United Arab Emirates' },
+                
+                // North America
+                { code: 'JFK', city: 'New York', country: 'United States' },
+                { code: 'LAX', city: 'Los Angeles', country: 'United States' },
+                { code: 'ORD', city: 'Chicago', country: 'United States' },
+                { code: 'MIA', city: 'Miami', country: 'United States' },
+                { code: 'YYZ', city: 'Toronto', country: 'Canada' }
+            ];
+        }
+
+        async searchWithSkyscanner(fromDate, toDate, destination) {
+            try {
+                const originCode = 'TLV';
+                const searchDestinations = destination ? [destination] : 
+                    ['LHR', 'CDG', 'FRA', 'FCO', 'AMS', 'ZUR', 'IST', 'DXB'];
+
+                const allFlights = [];
+
+                for (const dest of searchDestinations) {
+                    const response = await fetch(
+                        `${this.apiConfig.skyscanner.baseUrl}?originSkyId=${originCode}&destinationSkyId=${dest}&originEntityId=${originCode}&destinationEntityId=${dest}&date=${fromDate}&returnDate=${toDate}&adults=1&currency=USD`,
+                        {
+                            headers: {
+                                'X-RapidAPI-Key': this.apiConfig.skyscanner.apiKey,
+                                'X-RapidAPI-Host': 'skyscanner44.p.rapidapi.com'
+                            }
+                        }
+                    );
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        const flights = this.parseSkyscannerData(data, dest);
+                        allFlights.push(...flights);
+                    }
+                }
+
+                return allFlights.sort((a, b) => a.totalPrice - b.totalPrice);
+            } catch (error) {
+                console.error('Skyscanner API error:', error);
+                throw error;
+            }
+        }
+
+        async searchWithAviationStack(fromDate, toDate, destination) {
+            try {
+                // AviationStack provides flight tracking, we'll simulate search results
+                const response = await fetch(
+                    `${this.apiConfig.aviationstack.baseUrl}?access_key=${this.apiConfig.aviationstack.apiKey}&dep_iata=TLV&limit=50`,
+                    {
+                        method: 'GET'
+                    }
+                );
+
+                if (response.ok) {
+                    const data = await response.json();
+                    return this.parseAviationStackData(data, fromDate, toDate, destination);
+                }
+            } catch (error) {
+                console.error('AviationStack API error:', error);
+                throw error;
+            }
+        }
+
+        async getAmadeusAccessToken() {
+            try {
+                // Amadeus uses OAuth2 - need to get access token first
+                const authResponse = await fetch(this.apiConfig.amadeus.authUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: `grant_type=client_credentials&client_id=${this.apiConfig.amadeus.apiKey}&client_secret=${this.apiConfig.amadeus.apiSecret}`
+                });
+
+                if (authResponse.ok) {
+                    const authData = await authResponse.json();
+                    console.log('✅ Amadeus OAuth2 token obtained');
+                    return authData.access_token;
+                } else {
+                    const errorText = await authResponse.text();
+                    console.error('❌ Amadeus OAuth2 failed:', authResponse.status, errorText);
+                    return null;
+                }
+            } catch (error) {
+                console.error('❌ Amadeus authentication error:', error);
+                return null;
+            }
+        }
+
+        parseAmadeusFlightOffers(amadeusData, destinationCode, directFlightOnly = false) {
+            const flights = [];
+            
+            if (amadeusData.data && Array.isArray(amadeusData.data)) {
+                amadeusData.data.forEach(offer => {
+                    try {
+                        const roundTrip = this.convertAmadeusOfferToRoundTrip(offer, destinationCode);
+                        if (roundTrip) {
+                            // Apply direct flight filter if needed
+                            if (!directFlightOnly || (this.isDirectFlight(roundTrip.outbound) && this.isDirectFlight(roundTrip.return))) {
+                                flights.push(roundTrip);
+                            }
+                        }
+                    } catch (error) {
+                        console.warn('Error parsing Amadeus flight offer:', error);
+                    }
+                });
+            }
+            
+            return flights;
+        }
+
+        convertAmadeusOfferToRoundTrip(offer, destinationCode) {
+            // Parse Amadeus Flight Offer API response
+            const itineraries = offer.itineraries || [];
+            if (itineraries.length < 2) {
+                return null; // Need both outbound and return
+            }
+
+            const outboundItinerary = itineraries[0];
+            const returnItinerary = itineraries[1];
+            
+            // Get price information
+            const totalPrice = parseFloat(offer.price?.total || 0);
+            const currency = offer.price?.currency || 'USD';
+            const outboundPrice = Math.round(totalPrice / 2);
+            const returnPrice = Math.round(totalPrice / 2);
+
+            // Parse outbound flight
+            const outboundSegment = outboundItinerary.segments?.[0];
+            if (!outboundSegment) return null;
+
+            // Parse return flight
+            const returnSegment = returnItinerary.segments?.[0];
+            if (!returnSegment) return null;
+
+            return {
+                id: `amadeus-${offer.id}`,
+                outbound: {
+                    airline: this.getAirlineNameFromIata(outboundSegment.carrierCode),
+                    airlineCode: outboundSegment.carrierCode,
+                    from: 'Tel Aviv',
+                    fromCode: outboundSegment.departure?.iataCode || 'TLV',
+                    destination: this.getCityNameFromCode(outboundSegment.arrival?.iataCode),
+                    destinationCode: outboundSegment.arrival?.iataCode || destinationCode,
+                    price: outboundPrice,
+                    currency: currency,
+                    departureDate: outboundSegment.departure?.at?.split('T')[0],
+                    departureTime: outboundSegment.departure?.at?.split('T')[1]?.substring(0, 5),
+                    arrivalTime: outboundSegment.arrival?.at?.split('T')[1]?.substring(0, 5),
+                    duration: this.formatAmadeusDuration(outboundItinerary.duration),
+                    direction: 'outbound',
+                    bookingUrl: this.getAirlineUrl(outboundSegment.carrierCode),
+                    source: 'Amadeus (Real API)',
+                    flightNumber: `${outboundSegment.carrierCode}${outboundSegment.number}`
+                },
+                return: {
+                    airline: this.getAirlineNameFromIata(returnSegment.carrierCode),
+                    airlineCode: returnSegment.carrierCode,
+                    from: this.getCityNameFromCode(returnSegment.departure?.iataCode),
+                    fromCode: returnSegment.departure?.iataCode || destinationCode,
+                    destination: 'Tel Aviv',
+                    destinationCode: returnSegment.arrival?.iataCode || 'TLV',
+                    price: returnPrice,
+                    currency: currency,
+                    departureDate: returnSegment.departure?.at?.split('T')[0],
+                    departureTime: returnSegment.departure?.at?.split('T')[1]?.substring(0, 5),
+                    arrivalTime: returnSegment.arrival?.at?.split('T')[1]?.substring(0, 5),
+                    duration: this.formatAmadeusDuration(returnItinerary.duration),
+                    direction: 'return',
+                    bookingUrl: this.getAirlineUrl(returnSegment.carrierCode),
+                    source: 'Amadeus (Real API)',
+                    flightNumber: `${returnSegment.carrierCode}${returnSegment.number}`
+                },
+                totalPrice: totalPrice,
+                destination: this.getCityNameFromCode(destinationCode),
+                destinationCode: destinationCode,
+                airlines: outboundSegment.carrierCode === returnSegment.carrierCode ? 
+                    this.getAirlineNameFromIata(outboundSegment.carrierCode) : 
+                    `${this.getAirlineNameFromIata(outboundSegment.carrierCode)} / ${this.getAirlineNameFromIata(returnSegment.carrierCode)}`,
+                currency: currency,
+                source: 'Amadeus (Real API)',
+                segments: {
+                    outbound: outboundItinerary.segments?.length || 1,
+                    return: returnItinerary.segments?.length || 1
+                }
+            };
+        }
+
+        formatAmadeusDuration(duration) {
+            // Convert Amadeus duration format (PT4H30M) to "4h 30m"
+            if (!duration) return '0h 0m';
+            
+            const match = duration.match(/PT(?:(\d+)H)?(?:(\d+)M)?/);
+            if (match) {
+                const hours = parseInt(match[1]) || 0;
+                const minutes = parseInt(match[2]) || 0;
+                return `${hours}h ${minutes}m`;
+            }
+            
+            return duration;
+        }
+
+        getAirlineNameFromIata(iataCode) {
+            const airlines = {
+                'LY': 'El Al',
+                'TK': 'Turkish Airlines',
+                'LH': 'Lufthansa',
+                'AF': 'Air France',
+                'BA': 'British Airways',
+                'KL': 'KLM',
+                'EK': 'Emirates',
+                'QR': 'Qatar Airways',
+                'AZ': 'ITA Airways',
+                'OS': 'Austrian Airlines',
+                'LX': 'Swiss International',
+                'FR': 'Ryanair',
+                'U2': 'easyJet',
+                'W6': 'Wizz Air',
+                'VY': 'Vueling',
+                'DL': 'Delta Air Lines',
+                'AA': 'American Airlines',
+                'UA': 'United Airlines'
+            };
+            return airlines[iataCode] || iataCode;
+        }
+
+        getCityNameFromCode(airportCode) {
+            const cities = {
+                'LHR': 'London',
+                'CDG': 'Paris',
+                'FRA': 'Frankfurt',
+                'FCO': 'Rome',
+                'AMS': 'Amsterdam',
+                'ZUR': 'Zurich',
+                'DXB': 'Dubai',
+                'IST': 'Istanbul',
+                'BCN': 'Barcelona',
+                'ATH': 'Athens',
+                'VIE': 'Vienna',
+                'BER': 'Berlin',
+                'MAD': 'Madrid',
+                'MUC': 'Munich',
+                'JFK': 'New York',
+                'LAX': 'Los Angeles',
+                'TLV': 'Tel Aviv'
+            };
+            return cities[airportCode] || airportCode;
+        }
+
+        combineAmadeusFlights(outboundData, returnData, destinationCode) {
+            const roundTrips = [];
+            
+            if (outboundData.data && returnData.data) {
+                outboundData.data.forEach(outbound => {
+                    returnData.data.forEach(returnFlight => {
+                        const outboundPrice = parseFloat(outbound.price.total);
+                        const returnPrice = parseFloat(returnFlight.price.total);
+                        
+                        roundTrips.push({
+                            id: `${outbound.id}-${returnFlight.id}`,
+                            outbound: {
+                                airline: outbound.validatingAirlineCodes[0],
+                                airlineCode: outbound.validatingAirlineCodes[0],
+                                from: 'Tel Aviv',
+                                fromCode: 'TLV',
+                                destination: this.getDestinationName(destinationCode),
+                                destinationCode: destinationCode,
+                                price: outboundPrice,
+                                currency: outbound.price.currency,
+                                departureDate: outbound.itineraries[0].segments[0].departure.at.split('T')[0],
+                                departureTime: outbound.itineraries[0].segments[0].departure.at.split('T')[1].substring(0, 5),
+                                arrivalTime: outbound.itineraries[0].segments[0].arrival.at.split('T')[1].substring(0, 5),
+                                duration: outbound.itineraries[0].duration.replace('PT', '').toLowerCase(),
+                                direction: 'outbound',
+                                bookingUrl: this.getAirlineUrl(outbound.validatingAirlineCodes[0])
+                            },
+                            return: {
+                                airline: returnFlight.validatingAirlineCodes[0],
+                                airlineCode: returnFlight.validatingAirlineCodes[0],
+                                from: this.getDestinationName(destinationCode),
+                                fromCode: destinationCode,
+                                destination: 'Tel Aviv',
+                                destinationCode: 'TLV',
+                                price: returnPrice,
+                                currency: returnFlight.price.currency,
+                                departureDate: returnFlight.itineraries[0].segments[0].departure.at.split('T')[0],
+                                departureTime: returnFlight.itineraries[0].segments[0].departure.at.split('T')[1].substring(0, 5),
+                                arrivalTime: returnFlight.itineraries[0].segments[0].arrival.at.split('T')[1].substring(0, 5),
+                                duration: returnFlight.itineraries[0].duration.replace('PT', '').toLowerCase(),
+                                direction: 'return',
+                                bookingUrl: this.getAirlineUrl(returnFlight.validatingAirlineCodes[0])
+                            },
+                            totalPrice: outboundPrice + returnPrice,
+                            destination: this.getDestinationName(destinationCode),
+                            destinationCode: destinationCode,
+                            airlines: outbound.validatingAirlineCodes[0] === returnFlight.validatingAirlineCodes[0] ? 
+                                this.getAirlineName(outbound.validatingAirlineCodes[0]) : 
+                                `${this.getAirlineName(outbound.validatingAirlineCodes[0])} / ${this.getAirlineName(returnFlight.validatingAirlineCodes[0])}`,
+                            currency: outbound.price.currency
+                        });
+                    });
+                });
+            }
+            
+            return roundTrips;
+        }
+
+        parseSkyscannerData(data, destinationCode) {
+            // Parse Skyscanner API response format
+            const flights = [];
+            if (data.itineraries && data.itineraries.results) {
+                data.itineraries.results.forEach(itinerary => {
+                    if (itinerary.legs && itinerary.legs.length >= 2) {
+                        const outbound = itinerary.legs[0];
+                        const returnFlight = itinerary.legs[1];
+                        
+                        flights.push({
+                            id: itinerary.id,
+                            outbound: this.parseSkyscannerLeg(outbound, 'outbound'),
+                            return: this.parseSkyscannerLeg(returnFlight, 'return'),
+                            totalPrice: itinerary.price.amount,
+                            destination: this.getDestinationName(destinationCode),
+                            destinationCode: destinationCode,
+                            airlines: outbound.carriers.marketing.name,
+                            currency: itinerary.price.currency
+                        });
+                    }
+                });
+            }
+            return flights;
+        }
+
+        parseSkyscannerLeg(leg, direction) {
+            return {
+                airline: leg.carriers.marketing.name,
+                airlineCode: leg.carriers.marketing.iata,
+                from: leg.origin.name,
+                fromCode: leg.origin.iata,
+                destination: leg.destination.name,
+                destinationCode: leg.destination.iata,
+                price: 0, // Will be calculated from total
+                currency: 'USD',
+                departureDate: leg.departure.split('T')[0],
+                departureTime: leg.departure.split('T')[1].substring(0, 5),
+                arrivalTime: leg.arrival.split('T')[1].substring(0, 5),
+                duration: this.formatDuration(leg.durationInMinutes),
+                direction: direction,
+                bookingUrl: this.getAirlineUrl(leg.carriers.marketing.iata)
+            };
+        }
+
+        parseAviationStackData(data, fromDate, toDate, destination) {
+            // Parse AviationStack data and create demo flights based on real airline data
+            const flights = [];
+            // This would require more complex logic to create meaningful round-trip combinations
+            return flights;
+        }
+
+        async getDemoDataWithInstructions() {
+            // Return demo data with API setup instructions
+          //  const demoFlights = await this.getMockData();
+            
+            // Add a message about API setup
+            console.warn(`
+🚀 FLIGHT SEARCH DATA OPTIONS:
+
+OPTION 1: FREE SERVICES (Currently Active)
+✅ Enhanced demo data with realistic pricing
+✅ Seasonal price variations  
+✅ Weekend/holiday pricing adjustments
+✅ No API key required
+
+OPTION 2: REAL-TIME APIs (Better Data)
+To get live flight data, set up one of these APIs:
+
+1. AMADEUS API (Recommended - Most comprehensive)
+   - Visit: https://developers.amadeus.com/
+   - Sign up for free developer account
+   - Get your API key and set apiConfig.amadeus.enabled = true
+
+2. RapidAPI Skyscanner
+   - Visit: https://rapidapi.com/apidojo/api/skyscanner44
+   - Subscribe to the API
+   - Get your RapidAPI key and set apiConfig.skyscanner.enabled = true
+
+3. AviationStack API (Flight tracking)
+   - Visit: https://aviationstack.com/
+   - Free tier available
+   - Get your API key and set apiConfig.aviationstack.enabled = true
+
+CURRENT STATUS: Using enhanced demo data with realistic pricing patterns.
+For live prices, see API_SETUP.md for detailed instructions!
+            `);
+
+            return demoFlights;
+        }
+
+        getMockData() {
+            // Your existing mock data as fallback
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    const mockRoundTrips = [
+                        {
+                            id: '1-101',
+                            outbound: {
+                                airline: 'Ryanair',
+                                airlineCode: 'FR',
+                                from: 'Tel Aviv',
+                                fromCode: 'TLV',
+                                destination: 'Rome',
+                                destinationCode: 'FCO',
+                                price: 99,
+                                currency: 'USD',
+                                departureDate: '2025-08-07',
+                                departureTime: '16:40',
+                                arrivalTime: '19:20',
+                                duration: '2h 40m',
+                                direction: 'outbound',
+                                bookingUrl: 'https://www.ryanair.com'
+                            },
+                            return: {
+                                airline: 'Ryanair',
+                                airlineCode: 'FR',
+                                from: 'Rome',
+                                fromCode: 'FCO',
+                                destination: 'Tel Aviv',
+                                destinationCode: 'TLV',
+                                price: 119,
+                                currency: 'USD',
+                                departureDate: '2025-08-14',
+                                departureTime: '21:40',
+                                arrivalTime: '02:20',
+                                duration: '2h 40m',
+                                direction: 'return',
+                                bookingUrl: 'https://www.ryanair.com'
+                            },
+                            totalPrice: 218,
+                            destination: 'Rome',
+                            destinationCode: 'FCO',
+                            airlines: 'Ryanair',
+                            currency: 'USD'
+                        },
+                        {
+                            id: '3-103',
+                            outbound: {
+                                airline: 'Turkish Airlines',
+                                airlineCode: 'TK',
+                                from: 'Tel Aviv',
+                                fromCode: 'TLV',
+                                destination: 'Istanbul',
+                                destinationCode: 'IST',
+                                price: 189,
+                                currency: 'USD',
+                                departureDate: '2025-08-03',
+                                departureTime: '22:15',
+                                arrivalTime: '01:30',
+                                duration: '3h 15m',
+                                direction: 'outbound',
+                                bookingUrl: 'https://www.turkishairlines.com'
+                            },
+                            return: {
+                                airline: 'Turkish Airlines',
+                                airlineCode: 'TK',
+                                from: 'Istanbul',
+                                fromCode: 'IST',
+                                destination: 'Tel Aviv',
+                                destinationCode: 'TLV',
+                                price: 199,
+                                currency: 'USD',
+                                departureDate: '2025-08-10',
+                                departureTime: '03:15',
+                                arrivalTime: '05:30',
+                                duration: '3h 15m',
+                                direction: 'return',
+                                bookingUrl: 'https://www.turkishairlines.com'
+                            },
+                            totalPrice: 388,
+                            destination: 'Istanbul',
+                            destinationCode: 'IST',
+                            airlines: 'Turkish Airlines',
+                            currency: 'USD'
+                        },
+                        {
+                            id: '2-102',
+                            outbound: {
+                                airline: 'Lufthansa',
+                                airlineCode: 'LH',
+                                from: 'Tel Aviv',
+                                fromCode: 'TLV',
+                                destination: 'Frankfurt',
+                                destinationCode: 'FRA',
+                                price: 245,
+                                currency: 'USD',
+                                departureDate: '2025-08-02',
+                                departureTime: '14:20',
+                                arrivalTime: '18:10',
+                                duration: '4h 50m',
+                                direction: 'outbound',
+                                bookingUrl: 'https://www.lufthansa.com'
+                            },
+                            return: {
+                                airline: 'Lufthansa',
+                                airlineCode: 'LH',
+                                from: 'Frankfurt',
+                                fromCode: 'FRA',
+                                destination: 'Tel Aviv',
+                                destinationCode: 'TLV',
+                                price: 265,
+                                currency: 'USD',
+                                departureDate: '2025-08-09',
+                                departureTime: '20:20',
+                                arrivalTime: '02:10',
+                                duration: '4h 50m',
+                                direction: 'return',
+                                bookingUrl: 'https://www.lufthansa.com'
+                            },
+                            totalPrice: 510,
+                            destination: 'Frankfurt',
+                            destinationCode: 'FRA',
+                            airlines: 'Lufthansa',
+                            currency: 'USD'
+                        }
+                    ];
+                    
+                    resolve(mockRoundTrips.sort((a, b) => a.totalPrice - b.totalPrice));
+                }, 1000);
+            });
+        }
+
+        // Helper methods
+        getDestinationName(code) {
+            const destinations = {
+                'LHR': 'London', 'CDG': 'Paris', 'FRA': 'Frankfurt',
+                'FCO': 'Rome', 'AMS': 'Amsterdam', 'ZUR': 'Zurich',
+                'IST': 'Istanbul', 'DXB': 'Dubai'
+            };
+            return destinations[code] || code;
+        }
+
+        getAirlineName(code) {
+            const airlines = {
+                'LY': 'El Al', 'LH': 'Lufthansa', 'TK': 'Turkish Airlines',
+                'AF': 'Air France', 'KL': 'KLM', 'EK': 'Emirates',
+                'FR': 'Ryanair', 'LX': 'Swiss'
+            };
+            return airlines[code] || code;
+        }
+
+        getAirlineUrl(code) {
+            const urls = {
+                'LY': 'https://www.elal.com',
+                'LH': 'https://www.lufthansa.com',
+                'TK': 'https://www.turkishairlines.com',
+                'AF': 'https://www.airfrance.com',
+                'KL': 'https://www.klm.com',
+                'EK': 'https://www.emirates.com',
+                'FR': 'https://www.ryanair.com',
+                'LX': 'https://www.swiss.com'
+            };
+            return urls[code] || '#';
+        }
+
+        formatDuration(minutes) {
+            const hours = Math.floor(minutes / 60);
+            const mins = minutes % 60;
+            return `${hours}h ${mins}m`;
+        }
+
+        // Helper methods for legacy compatibility
+        getAirlineName(code) {
+            return this.getAirlineNameFromIata(code);
+        }
+
+        getAirlineUrl(code) {
+            const urls = {
+                'LY': 'https://www.elal.com',
+                'TK': 'https://www.turkishairlines.com',
+                'LH': 'https://www.lufthansa.com',
+                'AF': 'https://www.airfrance.com',
+                'BA': 'https://www.britishairways.com',
+                'KL': 'https://www.klm.com',
+                'EK': 'https://www.emirates.com',
+                'QR': 'https://www.qatarairways.com',
+                'AZ': 'https://www.ita-airways.com',
+                'OS': 'https://www.austrian.com',
+                'LX': 'https://www.swiss.com',
+                'FR': 'https://www.ryanair.com',
+                'U2': 'https://www.easyjet.com',
+                'W6': 'https://wizzair.com',
+                'VY': 'https://www.vueling.com',
+                'DL': 'https://www.delta.com',
+                'AA': 'https://www.aa.com',
+                'UA': 'https://www.united.com',
+                'VS': 'https://www.virgin-atlantic.com',
+                'FZ': 'https://www.flydubai.com',
+                'B6': 'https://www.jetblue.com',
+                'A3': 'https://en.aegeanair.com',
+                'OK': 'https://www.czechairlines.com',
+                'AB': 'https://www.airberlin.com'
+            };
+            return urls[code] || '#';
+        }
+
+        searchFlights(fromDate, toDate, destination = '', maxDays = 14, directFlightOnly = false, searchParams = {}) {
+            return this.searchRoundTripFlights(fromDate, toDate, destination, maxDays, directFlightOnly, searchParams);
+        }
+    }
+
+    // Flight Search Component
+    class FlightSearchComponent {
+        constructor() {
+            this.flightService = new FlightSearchService();
+            this.flights = [];
+            this.allFlights = []; // Store all flights for pagination
+            this.isLoading = false;
+            this.hasSearched = false;
+            
+            // Set default dates
+            const today = new Date();
+            const nextWeek = new Date();
+            nextWeek.setDate(today.getDate() + 7);
+            
+            // Basic search parameters
+            this.fromDate = this.formatDate(today);
+            this.toDate = this.formatDate(nextWeek);
+            this.destination = '';
+            this.maxDays = 14;
+            this.directFlightOnly = false;
+            
+            // Enhanced Amadeus search parameters
+            this.adults = 1;
+            this.children = 0;
+            this.infants = 0;
+            this.travelClass = 'ECONOMY';
+            this.currencyCode = 'USD';
+            this.maxPrice = '';
+            this.includedAirlines = '';
+            this.excludedAirlines = '';
+            
+            // Pagination parameters
+            this.currentPage = 1;
+            this.resultsPerPage = 10;
+            this.totalPages = 1;
+            
+            this.initializeComponent();
+        }
+
+        formatDate(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        initializeComponent() {
+            this.render();
+            this.bindEvents();
+            // Perform initial search
+            this.searchFlights();
+        }
+
+        bindEvents() {
+            const searchBtn = document.getElementById('searchBtn');
+            const fromDateInput = document.getElementById('fromDate');
+            const toDateInput = document.getElementById('toDate');
+            const destinationInput = document.getElementById('destination');
+            const maxDaysInput = document.getElementById('maxDays');
+            const directFlightCheckbox = document.getElementById('directFlightOnly');
+            
+            // New enhanced inputs
+            const adultsInput = document.getElementById('adults');
+            const childrenInput = document.getElementById('children');
+            const infantsInput = document.getElementById('infants');
+            const travelClassSelect = document.getElementById('travelClass');
+            const currencySelect = document.getElementById('currencyCode');
+            const maxPriceInput = document.getElementById('maxPrice');
+            const includedAirlinesInput = document.getElementById('includedAirlines');
+            const excludedAirlinesInput = document.getElementById('excludedAirlines');
+            const resultsPerPageSelect = document.getElementById('resultsPerPage');
+
+            searchBtn.addEventListener('click', () => this.searchFlights());
+            
+            // Search on date change
+            fromDateInput.addEventListener('change', (e) => {
+                this.fromDate = e.target.value;
+                this.searchFlights();
+            });
+            
+            toDateInput.addEventListener('change', (e) => {
+                this.toDate = e.target.value;
+                this.searchFlights();
+            });
+
+            // Search on max days change
+            maxDaysInput.addEventListener('input', (e) => {
+                this.maxDays = parseInt(e.target.value) || 14;
+                this.searchFlights();
+            });
+
+            // Search on direct flight filter change
+            directFlightCheckbox.addEventListener('change', (e) => {
+                this.directFlightOnly = e.target.checked;
+                this.searchFlights();
+            });
+
+            // Enhanced search parameters
+            adultsInput.addEventListener('change', (e) => {
+                this.adults = parseInt(e.target.value) || 1;
+                this.searchFlights();
+            });
+
+            childrenInput.addEventListener('change', (e) => {
+                this.children = parseInt(e.target.value) || 0;
+                this.searchFlights();
+            });
+
+            infantsInput.addEventListener('change', (e) => {
+                this.infants = parseInt(e.target.value) || 0;
+                this.searchFlights();
+            });
+
+            travelClassSelect.addEventListener('change', (e) => {
+                this.travelClass = e.target.value;
+                this.searchFlights();
+            });
+
+            currencySelect.addEventListener('change', (e) => {
+                this.currencyCode = e.target.value;
+                this.searchFlights();
+            });
+
+            maxPriceInput.addEventListener('input', (e) => {
+                this.maxPrice = e.target.value;
+                clearTimeout(this.priceTimeout);
+                this.priceTimeout = setTimeout(() => this.searchFlights(), 1000);
+            });
+
+            includedAirlinesInput.addEventListener('input', (e) => {
+                this.includedAirlines = e.target.value;
+                clearTimeout(this.airlinesTimeout);
+                this.airlinesTimeout = setTimeout(() => this.searchFlights(), 1000);
+            });
+
+            excludedAirlinesInput.addEventListener('input', (e) => {
+                this.excludedAirlines = e.target.value;
+                clearTimeout(this.excludedTimeout);
+                this.excludedTimeout = setTimeout(() => this.searchFlights(), 1000);
+            });
+
+            resultsPerPageSelect.addEventListener('change', (e) => {
+                this.resultsPerPage = parseInt(e.target.value) || 10;
+                this.currentPage = 1; // Reset to first page
+                this.updatePaginatedResults();
+            });
+
+            // Search on destination change (with debounce and autocomplete)
+            let timeout;
+            destinationInput.addEventListener('input', (e) => {
+                const value = e.target.value;
+                this.destination = value;
+                
+                // Show autocomplete dropdown
+                this.showDestinationAutocomplete(value);
+                
+                clearTimeout(timeout);
+                timeout = setTimeout(() => this.searchFlights(), 500);
+            });
+
+            // Hide dropdown when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.destination-input-container')) {
+                    this.hideDestinationAutocomplete();
+                }
+            });
+
+            // Handle keyboard navigation in dropdown
+            destinationInput.addEventListener('keydown', (e) => {
+                this.handleDestinationKeydown(e);
+            });
+        }
+
+        showDestinationAutocomplete(query) {
+            const dropdown = document.getElementById('destinationDropdown');
+            if (!dropdown) return;
+
+            if (!query || query.length < 1) {
+                dropdown.style.display = 'none';
+                return;
+            }
+
+            const destinations = this.flightService.getValidDestinations();
+            const filtered = destinations.filter(dest => 
+                dest.city.toLowerCase().includes(query.toLowerCase()) ||
+                dest.code.toLowerCase().includes(query.toLowerCase()) ||
+                dest.country.toLowerCase().includes(query.toLowerCase())
+            ).slice(0, 8); // Show max 8 results
+
+            if (filtered.length === 0) {
+                dropdown.style.display = 'none';
+                return;
+            }
+
+            dropdown.innerHTML = filtered.map((dest, index) => `
+                <div class="destination-item" data-index="${index}" data-code="${dest.code}" data-city="${dest.city}" 
+                     style="padding: 8px 12px; cursor: pointer; border-bottom: 1px solid #eee;"
+                     onmouseover="this.style.backgroundColor='#f8f9fa'" 
+                     onmouseout="this.style.backgroundColor='white'"
+                     onclick="flightSearchApp.selectDestination('${dest.code}', '${dest.city}')">
+                    <div style="font-weight: 500;">${dest.city} (${dest.code})</div>
+                    <div style="font-size: 0.875rem; color: #6c757d;">${dest.country}</div>
+                </div>
+            `).join('');
+
+            dropdown.style.display = 'block';
+        }
+
+        hideDestinationAutocomplete() {
+            const dropdown = document.getElementById('destinationDropdown');
+            if (dropdown) {
+                dropdown.style.display = 'none';
+            }
+        }
+
+        selectDestination(code, city) {
+            const destinationInput = document.getElementById('destination');
+            destinationInput.value = `${city} (${code})`;
+            this.destination = code;
+            this.hideDestinationAutocomplete();
+            this.searchFlights();
+        }
+
+        handleDestinationKeydown(e) {
+            const dropdown = document.getElementById('destinationDropdown');
+            if (!dropdown || dropdown.style.display === 'none') return;
+
+            const items = dropdown.querySelectorAll('.destination-item');
+            let currentIndex = -1;
+            
+            // Find currently highlighted item
+            items.forEach((item, index) => {
+                if (item.style.backgroundColor === 'rgb(248, 249, 250)') {
+                    currentIndex = index;
+                }
+            });
+
+            switch (e.key) {
+                case 'ArrowDown':
+                    e.preventDefault();
+                    currentIndex = Math.min(currentIndex + 1, items.length - 1);
+                    this.highlightDestinationItem(items, currentIndex);
+                    break;
+                case 'ArrowUp':
+                    e.preventDefault();
+                    currentIndex = Math.max(currentIndex - 1, 0);
+                    this.highlightDestinationItem(items, currentIndex);
+                    break;
+                case 'Enter':
+                    e.preventDefault();
+                    if (currentIndex >= 0 && items[currentIndex]) {
+                        const item = items[currentIndex];
+                        this.selectDestination(item.dataset.code, item.dataset.city);
+                    }
+                    break;
+                case 'Escape':
+                    this.hideDestinationAutocomplete();
+                    break;
+            }
+        }
+
+        highlightDestinationItem(items, index) {
+            items.forEach((item, i) => {
+                if (i === index) {
+                    item.style.backgroundColor = '#f8f9fa';
+                } else {
+                    item.style.backgroundColor = 'white';
+                }
+            });
+        }
+
+        async searchFlights() {
+            this.isLoading = true;
+            this.hasSearched = true;
+            this.currentPage = 1; // Reset to first page on new search
+            this.renderResults();
+
+            try {
+                console.log('Starting enhanced flight search By Uri Shapiro Travel...', {
+                    fromDate: this.fromDate,
+                    toDate: this.toDate, 
+                    destination: this.destination,
+                    maxDays: this.maxDays,
+                    directFlightOnly: this.directFlightOnly,
+                    adults: this.adults,
+                    children: this.children,
+                    infants: this.infants,
+                    travelClass: this.travelClass,
+                    currencyCode: this.currencyCode,
+                    maxPrice: this.maxPrice
+                });
+
+                // Build enhanced search parameters
+                const searchParams = {
+                    adults: this.adults,
+                    children: this.children,
+                    infants: this.infants,
+                    travelClass: this.travelClass,
+                    currencyCode: this.currencyCode,
+                    maxResults: 100, // Request more results for pagination
+                    nonStop: this.directFlightOnly
+                };
+
+                // Add optional parameters if provided
+                if (this.maxPrice && !isNaN(parseFloat(this.maxPrice))) {
+                    searchParams.maxPrice = parseFloat(this.maxPrice);
+                }
+                if (this.includedAirlines.trim()) {
+                    searchParams.includedAirlines = this.includedAirlines.trim().toUpperCase();
+                }
+                if (this.excludedAirlines.trim()) {
+                    searchParams.excludedAirlines = this.excludedAirlines.trim().toUpperCase();
+                }
+
+                this.allFlights = await this.flightService.searchFlights(
+                    this.fromDate, 
+                    this.toDate, 
+                    this.destination,
+                    this.maxDays,
+                    this.directFlightOnly,
+                    searchParams
+                );
+
+                console.log('Flight search completed:', this.allFlights.length, 'total results');
+                this.updatePaginatedResults();
+            } catch (error) {
+                console.error('Error searching flights:', error);
+                this.allFlights = [];
+                this.flights = [];
+            } finally {
+                // Ensure loading state is always cleared
+                this.isLoading = false;
+                this.renderResults();
+            }
+        }
+
+        updatePaginatedResults() {
+            // Ensure flights are sorted by total price (cheapest first)
+            this.allFlights.sort((a, b) => a.totalPrice - b.totalPrice);
+            
+            // Calculate pagination
+            this.totalPages = Math.ceil(this.allFlights.length / this.resultsPerPage);
+            const startIndex = (this.currentPage - 1) * this.resultsPerPage;
+            const endIndex = startIndex + this.resultsPerPage;
+            
+            // Get current page flights
+            this.flights = this.allFlights.slice(startIndex, endIndex);
+            
+            console.log(`Showing page ${this.currentPage} of ${this.totalPages} (${this.flights.length} of ${this.allFlights.length} results) - Sorted by price (cheapest first)`);
+            this.renderResults();
+        }
+
+        goToPage(page) {
+            if (page >= 1 && page <= this.totalPages) {
+                this.currentPage = page;
+                this.updatePaginatedResults();
+            }
+        }
+
+        getPaginationNumbers() {
+            // Generate smart pagination numbers (1, 2, 3, ..., 8, 9, 10 or 1, ..., 5, 6, 7, ..., 20)
+            const pages = [];
+            const current = this.currentPage;
+            const total = this.totalPages;
+
+            if (total <= 7) {
+                // Show all pages if 7 or fewer
+                for (let i = 1; i <= total; i++) {
+                    pages.push(i);
+                }
+            } else {
+                // Show smart pagination
+                pages.push(1);
+                
+                if (current <= 4) {
+                    // Near the beginning
+                    for (let i = 2; i <= 5; i++) {
+                        pages.push(i);
+                    }
+                    pages.push('...');
+                    pages.push(total);
+                } else if (current >= total - 3) {
+                    // Near the end
+                    pages.push('...');
+                    for (let i = total - 4; i <= total; i++) {
+                        pages.push(i);
+                    }
+                } else {
+                    // In the middle
+                    pages.push('...');
+                    for (let i = current - 1; i <= current + 1; i++) {
+                        pages.push(i);
+                    }
+                    pages.push('...');
+                    pages.push(total);
+                }
+            }
+
+            return pages;
+        }
+
+        bookFlight(flightData, leg) {
+            // Create booking URL with relevant parameters
+            const bookingUrl = this.generateBookingUrl(flightData, leg);
+            window.open(bookingUrl, '_blank');
+        }
+
+        generateBookingUrl(flightData, leg) {
+            const flight = leg === 'outbound' ? flightData.outbound : flightData.return;
+            const baseUrl = flight.bookingUrl;
+            
+            // Add search parameters for different airlines
+            const params = new URLSearchParams();
+            
+            // Common parameters for most airlines
+            params.append('origin', flight.fromCode);
+            params.append('destination', flight.destinationCode);
+            params.append('departure', flight.departureDate);
+            params.append('adults', '1');
+            params.append('class', 'economy');
+            
+            // If booking round trip, add return date
+            if (leg === 'outbound') {
+                params.append('return', flightData.return.departureDate);
+                params.append('trip', 'roundtrip');
+            } else {
+                params.append('trip', 'oneway');
+            }
+
+            // Airline-specific URL patterns
+            switch (flight.airlineCode) {
+                case 'LY': // El Al
+                    return `${baseUrl}/en/book-flight?${params.toString()}`;
+                case 'TK': // Turkish Airlines
+                    return `${baseUrl}/en/booking/flight-search?${params.toString()}`;
+                case 'LH': // Lufthansa
+                    return `${baseUrl}/us/en/homepage/book/flight-search?${params.toString()}`;
+                case 'AF': // Air France
+                    return `${baseUrl}/us/en/local/process/booking/availability/flight-search?${params.toString()}`;
+                case 'KL': // KLM
+                    return `${baseUrl}/us/en/process/booking/availability/flight-search?${params.toString()}`;
+                case 'EK': // Emirates
+                    return `${baseUrl}/us/english/plan_book/book/flight-search.aspx?${params.toString()}`;
+                case 'FR': // Ryanair
+                    return `${baseUrl}/us/en/trip/flights/select?${params.toString()}`;
+                case 'LX': // Swiss
+                    return `${baseUrl}/us/en/book/flight-search?${params.toString()}`;
+                default:
+                    return `${baseUrl}?${params.toString()}`;
+            }
+        }
+
+        getAirlineLogo(airlineCode) {
+            // Return airline logo URL or fallback to initials
+            const logos = {
+                'LY': 'https://logos-world.net/wp-content/uploads/2023/01/El-Al-Logo.png',
+                'TK': 'https://logos-world.net/wp-content/uploads/2023/01/Turkish-Airlines-Logo.png',
+                'LH': 'https://logos-world.net/wp-content/uploads/2023/01/Lufthansa-Logo.png',
+                'AF': 'https://logos-world.net/wp-content/uploads/2023/01/Air-France-Logo.png',
+                'KL': 'https://logos-world.net/wp-content/uploads/2023/01/KLM-Logo.png',
+                'EK': 'https://logos-world.net/wp-content/uploads/2023/01/Emirates-Logo.png',
+                'FR': 'https://logos-world.net/wp-content/uploads/2023/01/Ryanair-Logo.png',
+                'LX': 'https://logos-world.net/wp-content/uploads/2023/01/Swiss-International-Air-Lines-Logo.png'
+            };
+            
+            return logos[airlineCode] || null;
+        }
+
+        formatDateTime(date, time) {
+            const dateObj = new Date(date + 'T' + time);
+            return dateObj.toLocaleDateString('en-US', {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric'
+            }) + ' ' + time;
+        }
+
+        calculateTripDuration(outboundDate, returnDate) {
+            const outbound = new Date(outboundDate);
+            const returnFlight = new Date(returnDate);
+            return Math.ceil((returnFlight - outbound) / (1000 * 60 * 60 * 24));
+        }
+
+        render() {
+            const appContainer = document.querySelector('flight-search-app');
+            appContainer.innerHTML = `
+                <div class="container-fluid">
+                    <!-- Header -->
+                    <div class="header text-center">
+                        <h1><i class="material-icons" style="font-size: 2.5rem; vertical-align: middle; margin-right: 0.5rem;">flight</i>Starting enhanced flight search by Uri Shapiro Travel</h1>
+                        <p>Find the best round-trip flight prices from Tel Aviv with advanced Amadeus API</p>
+                    </div>
+
+                    <!-- Search Form -->
+                    <div class="search-form">
+                        <!-- Basic Search Parameters -->
+                        <div class="row mb-3">
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="form-label" for="fromDate">
+                                        <i class="material-icons" style="vertical-align: middle; margin-right: 0.5rem;">flight_takeoff</i>
+                                        Departure Date
+                                    </label>
+                                    <input type="date" id="fromDate" class="form-control" value="${this.fromDate}">
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="form-label" for="toDate">
+                                        <i class="material-icons" style="vertical-align: middle; margin-right: 0.5rem;">flight_land</i>
+                                        Return Date
+                                    </label>
+                                    <input type="date" id="toDate" class="form-control" value="${this.toDate}">
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="form-group">
+                                    <label class="form-label" for="maxDays">
+                                        <i class="material-icons" style="vertical-align: middle; margin-right: 0.5rem;">calendar_month</i>
+                                        Max Trip Days
+                                    </label>
+                                    <input type="number" id="maxDays" class="form-control" value="${this.maxDays}" min="1" max="365" placeholder="14">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label class="form-label" for="destination">
+                                        <i class="material-icons" style="vertical-align: middle; margin-right: 0.5rem;">place</i>
+                                        Destination (Optional)
+                                    </label>
+                                    <div class="destination-input-container" style="position: relative;">
+                                        <input type="text" id="destination" class="form-control" 
+                                               placeholder="Enter city name or airport code" value="${this.destination}"
+                                               autocomplete="off">
+                                        <div id="destinationDropdown" class="destination-dropdown" style="
+                                            position: absolute; 
+                                            top: 100%; 
+                                            left: 0; 
+                                            right: 0; 
+                                            background: white; 
+                                            border: 1px solid #ccc; 
+                                            border-top: none; 
+                                            max-height: 200px; 
+                                            overflow-y: auto; 
+                                            z-index: 1000; 
+                                            display: none;
+                                        "></div>
+                                    </div>
+                                    <small class="form-text text-muted">Popular: London, Paris, Rome, Barcelona, Amsterdam, Dubai</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3 d-flex align-items-end">
+                                <div class="form-group me-3" style="flex: 1;">
+                                    <label class="form-label">
+                                        <i class="material-icons" style="vertical-align: middle; margin-right: 0.5rem;">flight</i>
+                                        Flight Type
+                                    </label>
+                                    <div class="form-check" style="margin-top: 8px;">
+                                        <input type="checkbox" id="directFlightOnly" class="form-check-input" ${this.directFlightOnly ? 'checked' : ''}>
+                                        <label class="form-check-label" for="directFlightOnly">
+                                            Direct flights only
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <button id="searchBtn" class="btn-search" style="padding: 0.6rem 1.5rem; white-space: nowrap;">
+                                        <i class="material-icons" style="vertical-align: middle; margin-right: 0.5rem; font-size: 1.2rem;">search</i>
+                                        Search Flights
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Advanced Parameters -->
+                        <div class="advanced-search" style="border-top: 1px solid #dee2e6; padding-top: 1rem;">
+                            <h6 class="mb-3"><i class="material-icons" style="vertical-align: middle; margin-right: 0.5rem;">tune</i>Advanced Search Options</h6>
+                            
+                            <!-- Passengers Row -->
+                            <div class="row mb-3">
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label class="form-label" for="adults">
+                                            <i class="material-icons" style="vertical-align: middle; margin-right: 0.5rem;">person</i>
+                                            Adults
+                                        </label>
+                                        <input type="number" id="adults" class="form-control" value="${this.adults}" min="1" max="9">
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label class="form-label" for="children">
+                                            <i class="material-icons" style="vertical-align: middle; margin-right: 0.5rem;">child_care</i>
+                                            Children (2-11)
+                                        </label>
+                                        <input type="number" id="children" class="form-control" value="${this.children}" min="0" max="8">
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label class="form-label" for="infants">
+                                            <i class="material-icons" style="vertical-align: middle; margin-right: 0.5rem;">baby_changing_station</i>
+                                            Infants (0-2)
+                                        </label>
+                                        <input type="number" id="infants" class="form-control" value="${this.infants}" min="0" max="8">
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label class="form-label" for="travelClass">
+                                            <i class="material-icons" style="vertical-align: middle; margin-right: 0.5rem;">airline_seat_recline_extra</i>
+                                            Travel Class
+                                        </label>
+                                        <select id="travelClass" class="form-control">
+                                            <option value="ECONOMY" ${this.travelClass === 'ECONOMY' ? 'selected' : ''}>Economy</option>
+                                            <option value="PREMIUM_ECONOMY" ${this.travelClass === 'PREMIUM_ECONOMY' ? 'selected' : ''}>Premium Economy</option>
+                                            <option value="BUSINESS" ${this.travelClass === 'BUSINESS' ? 'selected' : ''}>Business</option>
+                                            <option value="FIRST" ${this.travelClass === 'FIRST' ? 'selected' : ''}>First Class</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label class="form-label" for="currencyCode">
+                                            <i class="material-icons" style="vertical-align: middle; margin-right: 0.5rem;">attach_money</i>
+                                            Currency
+                                        </label>
+                                        <select id="currencyCode" class="form-control">
+                                            <option value="USD" ${this.currencyCode === 'USD' ? 'selected' : ''}>USD ($)</option>
+                                            <option value="EUR" ${this.currencyCode === 'EUR' ? 'selected' : ''}>EUR (€)</option>
+                                            <option value="ILS" ${this.currencyCode === 'ILS' ? 'selected' : ''}>ILS (₪)</option>
+                                            <option value="GBP" ${this.currencyCode === 'GBP' ? 'selected' : ''}>GBP (£)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label class="form-label" for="resultsPerPage">
+                                            <i class="material-icons" style="vertical-align: middle; margin-right: 0.5rem;">view_list</i>
+                                            Results per Page
+                                        </label>
+                                        <select id="resultsPerPage" class="form-control">
+                                            <option value="5" ${this.resultsPerPage === 5 ? 'selected' : ''}>5</option>
+                                            <option value="10" ${this.resultsPerPage === 10 ? 'selected' : ''}>10</option>
+                                            <option value="20" ${this.resultsPerPage === 20 ? 'selected' : ''}>20</option>
+                                            <option value="50" ${this.resultsPerPage === 50 ? 'selected' : ''}>50</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Filters Row -->
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label class="form-label" for="maxPrice">
+                                            <i class="material-icons" style="vertical-align: middle; margin-right: 0.5rem;">price_check</i>
+                                            Max Price (Optional)
+                                        </label>
+                                        <input type="number" id="maxPrice" class="form-control" value="${this.maxPrice}" 
+                                               placeholder="Enter maximum price" min="0" step="50">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label class="form-label" for="includedAirlines">
+                                            <i class="material-icons" style="vertical-align: middle; margin-right: 0.5rem;">airlines</i>
+                                            Preferred Airlines (Optional)
+                                        </label>
+                                        <input type="text" id="includedAirlines" class="form-control" value="${this.includedAirlines}" 
+                                               placeholder="e.g., LY,BA,LH" title="Enter airline codes separated by commas">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label class="form-label" for="excludedAirlines">
+                                            <i class="material-icons" style="vertical-align: middle; margin-right: 0.5rem;">block</i>
+                                            Exclude Airlines (Optional)
+                                        </label>
+                                        <input type="text" id="excludedAirlines" class="form-control" value="${this.excludedAirlines}" 
+                                               placeholder="e.g., FR,U2" title="Enter airline codes to exclude, separated by commas">
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label class="form-label">
+                                            <i class="material-icons" style="vertical-align: middle; margin-right: 0.5rem;">info</i>
+                                            Popular Airlines
+                                        </label>
+                                        <div style="font-size: 0.875rem; color: #6c757d; margin-top: 8px;">
+                                            LY=El Al, BA=British Airways, LH=Lufthansa, AF=Air France, KL=KLM, EK=Emirates, TK=Turkish, FR=Ryanair
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Results Container -->
+                    <div id="resultsContainer">
+                        <!-- Results will be rendered here -->
+                    </div>
+                </div>
+            `;
+        }
+
+        renderResults() {
+            const resultsContainer = document.getElementById('resultsContainer');
+            
+            if (this.isLoading) {
+                resultsContainer.innerHTML = `
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Searching for the best flight deals...</p>
+                    </div>
+                `;
+                return;
+            }
+
+            if (!this.hasSearched) {
+                resultsContainer.innerHTML = '';
+                return;
+            }
+
+            if (this.flights.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="material-icons">flight_off</i>
+                        <h3>No flights found</h3>
+                        <p>Try adjusting your search criteria or date range.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const resultsHtml = `
+                <div class="results-container">
+                    <div class="results-header d-flex justify-content-between align-items-center mb-3">
+                        <div class="results-count">
+                            <i class="material-icons" style="vertical-align: middle; margin-right: 0.5rem;">flight_takeoff</i>
+                            Showing ${this.flights.length} of ${this.allFlights.length} flights 
+                            ${this.totalPages > 1 ? `(Page ${this.currentPage} of ${this.totalPages})` : ''} - Sorted by price
+                        </div>
+                        ${this.totalPages > 1 ? `
+                        <div class="pagination-controls">
+                            <button class="btn btn-sm btn-outline-primary me-2" 
+                                    onclick="flightSearchApp.goToPage(${this.currentPage - 1})" 
+                                    ${this.currentPage <= 1 ? 'disabled' : ''}>
+                                <i class="material-icons" style="font-size: 1rem;">chevron_left</i> Previous
+                            </button>
+                            <span class="pagination-info me-2">
+                                Page 
+                                <select onchange="flightSearchApp.goToPage(parseInt(this.value))" class="form-select d-inline" style="width: auto; display: inline-block;">
+                                    ${Array.from({length: this.totalPages}, (_, i) => i + 1).map(page => 
+                                        `<option value="${page}" ${page === this.currentPage ? 'selected' : ''}>${page}</option>`
+                                    ).join('')}
+                                </select>
+                                of ${this.totalPages}
+                            </span>
+                            <button class="btn btn-sm btn-outline-primary" 
+                                    onclick="flightSearchApp.goToPage(${this.currentPage + 1})" 
+                                    ${this.currentPage >= this.totalPages ? 'disabled' : ''}>
+                                Next <i class="material-icons" style="font-size: 1rem;">chevron_right</i>
+                            </button>
+                        </div>
+                        ` : ''}
+                    </div>
+                    ${this.flights.map(roundTrip => `
+                        <div class="flight-card">
+                            <div class="airline-info">
+                                <div class="airline-logo">
+                                    ${this.getAirlineLogo(roundTrip.outbound.airlineCode) ? 
+                                        `<img src="${this.getAirlineLogo(roundTrip.outbound.airlineCode)}" alt="${roundTrip.outbound.airline}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                         <div class="airline-code-fallback" style="display:none;">${roundTrip.outbound.airlineCode}${roundTrip.outbound.airline !== roundTrip.return.airline ? `/${roundTrip.return.airlineCode}` : ''}</div>` :
+                                        `<div class="airline-code-fallback">${roundTrip.outbound.airlineCode}${roundTrip.outbound.airline !== roundTrip.return.airline ? `/${roundTrip.return.airlineCode}` : ''}</div>`
+                                    }
+                                </div>
+                                <div class="airline-name">${roundTrip.airlines}</div>
+                                <div class="trip-duration">
+                                    <i class="material-icons" style="font-size: 1rem; vertical-align: middle; margin-right: 0.3rem;">schedule</i>
+                                    ${this.calculateTripDuration(roundTrip.outbound.departureDate, roundTrip.return.departureDate)} days
+                                </div>
+                            </div>
+                            
+                            <!-- Outbound Flight -->
+                            <div class="flight-details mb-3">
+                                <div class="flight-direction">
+                                    <h6><i class="material-icons" style="font-size: 1rem; vertical-align: middle; margin-right: 0.3rem;">flight_takeoff</i>Outbound: Tel Aviv → ${roundTrip.destination}</h6>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="detail-item">
+                                            <div class="detail-label">Departure</div>
+                                            <div class="detail-value">
+                                                ${this.formatDateTime(roundTrip.outbound.departureDate, roundTrip.outbound.departureTime)}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="detail-item">
+                                            <div class="detail-label">Duration</div>
+                                            <div class="detail-value">
+                                                <i class="material-icons" style="font-size: 1rem; vertical-align: middle; margin-right: 0.3rem;">access_time</i>
+                                                ${roundTrip.outbound.duration}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="detail-item">
+                                            <div class="detail-label">Price</div>
+                                            <div class="detail-value">$${roundTrip.outbound.price}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Return Flight -->
+                            <div class="flight-details mb-3">
+                                <div class="flight-direction">
+                                    <h6><i class="material-icons" style="font-size: 1rem; vertical-align: middle; margin-right: 0.3rem;">flight_land</i>Return: ${roundTrip.destination} → Tel Aviv</h6>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="detail-item">
+                                            <div class="detail-label">Departure</div>
+                                            <div class="detail-value">
+                                                ${this.formatDateTime(roundTrip.return.departureDate, roundTrip.return.departureTime)}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="detail-item">
+                                            <div class="detail-label">Duration</div>
+                                            <div class="detail-value">
+                                                <i class="material-icons" style="font-size: 1rem; vertical-align: middle; margin-right: 0.3rem;">access_time</i>
+                                                ${roundTrip.return.duration}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="detail-item">
+                                            <div class="detail-label">Price</div>
+                                            <div class="detail-value">$${roundTrip.return.price}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Total Price and Booking -->
+                            <div class="flight-details">
+                                <div class="row align-items-center">
+                                    <div class="col-md-6">
+                                        <div class="total-price-info">
+                                            <span class="total-label">Total Round-Trip Price:</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 text-end">
+                                        <div class="price total-price">
+                                            $${roundTrip.totalPrice}
+                                            <span class="currency">${roundTrip.currency}</span>
+                                        </div>
+                                        <div class="booking-buttons">
+                                            <button class="book-btn book-roundtrip me-2" onclick="flightSearchApp.bookFlight(${JSON.stringify(roundTrip).replace(/"/g, '&quot;')}, 'outbound')">
+                                                <i class="material-icons" style="font-size: 1rem; margin-right: 0.3rem;">flight_takeoff</i>
+                                                Book Round Trip
+                                            </button>
+                                            <button class="book-btn book-single" onclick="flightSearchApp.bookFlight(${JSON.stringify(roundTrip).replace(/"/g, '&quot;')}, 'return')">
+                                                <i class="material-icons" style="font-size: 1rem; margin-right: 0.3rem;">flight_land</i>
+                                                Book Return Only
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                    
+                    ${this.totalPages > 1 ? `
+                    <div class="pagination-footer d-flex justify-content-center mt-4">
+                        <nav aria-label="Flight results pagination">
+                            <ul class="pagination">
+                                <li class="page-item ${this.currentPage <= 1 ? 'disabled' : ''}">
+                                    <button class="page-link" onclick="flightSearchApp.goToPage(1)" ${this.currentPage <= 1 ? 'disabled' : ''}>
+                                        <i class="material-icons" style="font-size: 1rem;">first_page</i>
+                                    </button>
+                                </li>
+                                <li class="page-item ${this.currentPage <= 1 ? 'disabled' : ''}">
+                                    <button class="page-link" onclick="flightSearchApp.goToPage(${this.currentPage - 1})" ${this.currentPage <= 1 ? 'disabled' : ''}>
+                                        <i class="material-icons" style="font-size: 1rem;">chevron_left</i>
+                                    </button>
+                                </li>
+                                
+                                ${this.getPaginationNumbers().map(page => 
+                                    page === '...' ? 
+                                    `<li class="page-item disabled"><span class="page-link">...</span></li>` :
+                                    `<li class="page-item ${page === this.currentPage ? 'active' : ''}">
+                                        <button class="page-link" onclick="flightSearchApp.goToPage(${page})">${page}</button>
+                                    </li>`
+                                ).join('')}
+                                
+                                <li class="page-item ${this.currentPage >= this.totalPages ? 'disabled' : ''}">
+                                    <button class="page-link" onclick="flightSearchApp.goToPage(${this.currentPage + 1})" ${this.currentPage >= this.totalPages ? 'disabled' : ''}>
+                                        <i class="material-icons" style="font-size: 1rem;">chevron_right</i>
+                                    </button>
+                                </li>
+                                <li class="page-item ${this.currentPage >= this.totalPages ? 'disabled' : ''}">
+                                    <button class="page-link" onclick="flightSearchApp.goToPage(${this.totalPages})" ${this.currentPage >= this.totalPages ? 'disabled' : ''}>
+                                        <i class="material-icons" style="font-size: 1rem;">last_page</i>
+                                    </button>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+
+            resultsContainer.innerHTML = resultsHtml;
+        }
+    }
+
+    // Initialize the application when DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        // Create and mount the flight search component
+        window.flightSearchApp = new FlightSearchComponent();
+    });
+
+})();
+
+    </script>
+
+</body>
+</html>
+
